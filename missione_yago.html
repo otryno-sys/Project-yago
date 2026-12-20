@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4D96FF">
+<title>La mia missione</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.35 system-ui,Arial,sans-serif;color:#2B2D42;background:#F4F7FF;color-scheme:light;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+h1{margin:0;font-size:25px;font-weight:900}
+.lk{border:0;background:#E3E7F2;border-radius:12px;padding:8px 12px;font:700 14px system-ui;color:#5E6275}
+#tabs{display:flex;gap:6px;padding:6px 12px;position:sticky;top:0;background:#F4F7FF;z-index:2}
+.tb{flex:1;border:0;border-radius:14px;padding:10px 0;font:800 14px system-ui;opacity:.55}
+.tb.on{opacity:1;box-shadow:0 0 0 3px #2B2D42}
+main{padding:4px 12px 40px;max-width:640px;margin:auto}
+.hd{background:#E8F1FF;border:3px solid #4D96FF;border-radius:16px;padding:10px 12px;margin:8px 0;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px;margin:8px 0}
+.rt{flex:1}
+.pill{display:inline-block;padding:5px 12px;border-radius:12px;font-size:13px}
+.tx{display:block;margin:6px 0 2px;font-size:17px}
+.sm{font-size:14px;color:#5E6275}
+.ck{width:50px;height:50px;border-radius:50%;border:4px solid var(--c);background:#fff;color:#fff;font-size:28px;flex:none;padding:0}
+.ck.on{background:var(--c)}
+.go{border:0;border-radius:14px;padding:11px 16px;margin:6px 6px 0 0;font:700 16px system-ui;color:#fff;background:#4D96FF}
+.go.sw{background:#FF5A5F}.go.g{background:#7A7F9A}.go.jl{background:#9B5DE5}
+.go:disabled{opacity:.4}
+.card{border:3px solid;border-radius:18px;padding:12px;margin:12px 0}
+.ct{display:block;font-size:18px;margin-bottom:6px}
+.tk{display:flex;gap:8px;margin:8px 0}
+.tk i{width:26px;height:26px;border-radius:50%;background:#9B5DE5;border:3px solid #9B5DE5}
+.tk i.u{background:#fff}
+.sr{display:flex;align-items:center;gap:10px;margin:6px 0}
+.sr span{flex:1}
+.pt{background:#F5B700;border-radius:10px;padding:3px 9px}
+.star{border:0;background:none;font-size:42px;line-height:1;color:#D9DDE8;padding:0}
+.star.on{color:#F5B700;text-shadow:0 0 0 #C2410C}
+.big{font-size:20px;font-weight:800;margin:4px 0}
+.ov{position:fixed;inset:0;background:rgba(30,35,70,.94);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.box{background:#fff;border-radius:22px;padding:20px;width:100%;max-width:420px;text-align:center;max-height:92vh;overflow:auto}
+.box label{display:block;text-align:left;margin:10px 0;font-weight:600}
+.box input{display:block;width:100%;font-size:20px;padding:8px;margin-top:4px;border:2px solid #C9D3E3;border-radius:10px}
+#tm{font-size:84px;font-weight:900;color:#4D96FF}
+.bar{height:14px;background:#E3E7F2;border-radius:8px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:#4CBB6E}
+#om,.er{font-weight:700;font-size:18px;color:#D6336C;min-height:24px}
+</style></head><body>
+<header><h1 id="h1"></h1><button class="lk" onclick="adult()">🔒 Adulti</button></header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<div class="ov" id="ov" hidden><div class="box"><h2 id="ot"></h2><div id="tm"></div><div class="bar"><i id="bi"></i></div><p id="om"></p><div id="ob"></div></div></div>
+<div class="ov" id="md" hidden></div>
+<script>
+const $=s=>document.querySelector(s),DAYS=['LUN','MAR','MER','GIO','VEN','SAB','DOM'],DC=['#FF6B6B','#FF9F45','#F5B700','#4CBB6E','#4D96FF','#4D96FF','#9B5DE5'],DK='#2B2D42',WH='#fff';
+function ld(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const S=Object.assign({sw:60,red:30,jp:5,jn:2,all:60,pin:''},ld('ys')||{});
+const blank=()=>({d:Array.from({length:7},()=>({dn:{},j:0,s:[0,0,0,0]}))});
+function wkey(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return 'yw'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+let K=wkey(),W=ld(K)||blank(),cur=(new Date().getDay()+6)%7;
+const P=(id,l,x,c,p,tc,o)=>Object.assign({id,l,x,c,p,tc},o||{});
+const MAT=P('mat','MATTINO','Mi lavo, mi vesto, faccio colazione','#F5B700','#FFF8DC',DK),
+POM=P('pom','POMERIGGIO','Merenda e 15 minuti di relax libero (no schermi)','#FF9F45','#FFF1E0',DK),
+TOR=P('tor','APPENA TORNO','Controllo di avere lo zaino e la merenda','#4CBB6E','#E8F7EC',WH),
+BLO=P('blo','BLOCCO GIOCHI','Timer 10 minuti. Metto a posto i giochi sul pavimento','#2EC4B6','#E0F7F5',WH,{tm:600}),
+PRE=P('pre','PREPARAZIONE','Timer 5 minuti. Preparo lo zaino','#4D96FF','#E8F1FF',WH,{tm:300}),
+RIC=P('ric','RICOMPENSA!','1 ora di SWITCH','#FF5A5F','#FFECEC',WH,{sw:1}),
+AVV=P('avv','AVVISO','Salvo e spengo al suono','#9B5DE5','#F3EBFF',WH),
+SE1=P('se1','SERA','Doccia/pigiama, cena, lavare i denti','#D6336C','#FFE8F0',WH),
+SE2=P('se2','SERA','Momento calmo e nanna','#5C4DB1','#ECE9FA',WH),
+POMC=P('pom','POMERIGGIO COMPITI','Faccio i compiti e comincio il riordino dello zaino','#FF9F45','#FFF1E0',DK),
+POMS=P('tor','POMERIGGIO SCOUT','Preparo lo zaino scout e vado agli scout','#4CBB6E','#E8F7EC',WH),
+ORG=P('tor','ORGANIZZO DOMANI','Finire i compiti e preparo lo zaino per domani','#4CBB6E','#E8F7EC',WH),
+RICD=P('ric','RICOMPENSA!','Conto i minuti guadagnati per la Switch e ci gioco','#FF5A5F','#FFECEC',WH,{sw:1});
+const WD=[MAT,POM,TOR,BLO,PRE,RIC,AVV,SE1,SE2];
+const PLAN=[WD,WD,WD,WD,WD,[MAT,POMC,POMS,BLO,RIC,AVV,SE1,SE2],[MAT,POM,ORG,BLO,RICD,AVV,SE1,SE2]];
+const PTS=[2,1,1,1],BN=['Spengo la Switch senza litigare','Mattina e scuola senza parolacce','Pomeriggio e sera senza parolacce','Non chiedo tempo in più per la Switch'];
+const HD=['Da lunedì a venerdì: completo i giochi e preparo lo zaino per sbloccare 1 ora di Switch!','Sabato: compiti e scout!','Domenica: organizzo domani e gioco con i miei minuti!'];
+function tot(){let m=0,n=0;for(let i=0;i<5;i++)W.d[i].s.forEach((v,j)=>{if(v){n++;m+=PTS[j]}});return{m,n}}
+function render(){
+ const k=wkey();if(k!=K){K=k;W=ld(K)||blank()}
+ const d=W.d[cur],pl=PLAN[cur],T=tot(),all=T.n==20;
+ $('#tabs').innerHTML=DAYS.map((n,i)=>`<button class="tb${i==cur?' on':''}" style="background:${DC[i]};color:${i==1||i==2?DK:WH}" onclick="cur=${i};render()">${n}</button>`).join('');
+ const mis=pl.slice(0,pl.findIndex(r=>r.sw)).every(r=>d.dn[r.id]);
+ let h=`<div class="hd">${HD[cur<5?0:cur-4]}</div>`;
+ pl.forEach(r=>{
+  let b='';
+  if(r.tm)b=`<button class="go" onclick="tmr('${r.id}')">▶ Timer ${r.tm/60} min</button>`;
+  if(r.sw){const du=cur==6?(all?S.all:T.m):(mis?S.sw:S.red);
+   b=`<button class="go sw" ${du<=0?'disabled':''} onclick="swt(${du})">▶ Switch ${du} min</button><div class="sm">${cur==6?(all?'Tutte le stelle: 1 ora in più!':'Minuti guadagnati: '+T.m):(mis?'Missione completata!':'Missione non completa: Switch ridotta')}</div>`}
+  h+=`<div class="row" style="background:${r.p}"><div class="rt"><b class="pill" style="background:${r.c};color:${r.tc}">${r.l}</b><span class="tx">${r.x}</span>${b}</div><button class="ck${d.dn[r.id]?' on':''}" style="--c:${r.c}" onclick="tg('${r.id}')">✓</button></div>`});
+ h+=`<div class="card" style="border-color:#9B5DE5;background:#F3EBFF"><b class="ct" style="color:#7B3FC4">Il gettone Jolly</b>Se mi sento stanco o arrabbiato dico "Jolly!"<div class="tk">${Array.from({length:S.jn},(_,i)=>`<i class="${i<S.jn-d.j?'':'u'}"></i>`).join('')}</div><button class="go jl" ${d.j>=S.jn?'disabled':''} onclick="jl()">Uso un Jolly (${S.jp} min)</button></div>`;
+ if(cur<5)h+=`<div class="card" style="border-color:#F5B700;background:#FFF8DC"><b class="ct" style="color:#C2410C">Bonus della sera: tocca la stella se hai vinto!</b>${BN.map((t,j)=>`<div class="sr"><button class="star${d.s[j]?' on':''}" onclick="ss(${j})">★</button><span>${t}</span><b class="pt">+${PTS[j]}</b></div>`).join('')}</div>`;
+ h+=`<div class="card" style="border-color:#4CBB6E;background:#E7F8EC"><b class="ct" style="color:#1E7B45">Le mie stelle della settimana</b><div class="big">${T.n} / 20 stelle: ${T.m} / 25 minuti extra</div>${all?'Ho colorato tutte le stelle: domenica 1 ora in più!':'Se le coloro tutte, domenica gioco 1 ora in più. Se ne manca anche solo una, gioco i minuti che ho guadagnato.'}</div>`;
+ $('#main').innerHTML=h}
+function tg(id){const d=W.d[cur];d.dn[id]=!d.dn[id];sv(K,W);render()}
+function ss(j){const d=W.d[cur];d.s[j]=d.s[j]?0:1;sv(K,W);render()}
+function tmr(id){const r=PLAN[cur].find(r=>r.id==id);run({t:r.l,s:r.tm,end:'Tempo finito! Hai finito?',done:id})}
+function swt(m){run({t:'Switch',s:m*60,warn:300,wm:'Mancano 5 minuti: salvo la partita!',end:'Tempo finito! Spengo sereno e consegno la Switch alla mamma.',done:'ric',beeps:5})}
+function jl(){const d=W.d[cur];if(d.j>=S.jn)return;d.j++;sv(K,W);render();run({t:'Pausa Jolly',s:S.jp*60,end:'Pausa finita! Ricomincio con calma.'})}
+let TI=null,TE=0,TO=null,WK=0,AC;
+function beep(n){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.4);o.stop(AC.currentTime+i*.4+.25)}}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function run(o){stop();TO=o;TE=Date.now()+o.s*1000;WK=0;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+ $('#ot').textContent=o.t;$('#om').textContent='';$('#ob').innerHTML='<button class="go g" onclick="stop(1)">Stop</button>';$('#ov').hidden=false;
+ TI=setInterval(tick,250);tick();
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+function tick(){const r=Math.max(0,Math.ceil((TE-Date.now())/1000));
+ $('#tm').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');$('#bi').style.width=(100*(1-r/TO.s))+'%';
+ if(TO.warn&&!WK&&r<=TO.warn&&r>0&&TO.s>TO.warn){WK=1;beep(2);$('#om').textContent=TO.wm}
+ if(r<=0){clearInterval(TI);TI=null;beep(TO.beeps||4);$('#om').textContent=TO.end;$('#ob').innerHTML=(TO.done?'<button class="go" onclick="fin()">Fatto ✔</button>':'')+'<button class="go g" onclick="stop(1)">Chiudi</button>'}}
+function fin(){W.d[cur].dn[TO.done]=true;sv(K,W);stop(1)}
+function stop(c){if(TI)clearInterval(TI);TI=null;if(c){$('#ov').hidden=true;render()}}
+function md(h){const m=$('#md');m.innerHTML='<div class="box">'+h+'</div>';m.hidden=false}
+function mc(){$('#md').hidden=true}
+const PIN=(t,p,b)=>`<h2>${t}</h2><p>${p}</p><input id="pn" type="password" inputmode="numeric" maxlength="4"><p id="pe" class="er"></p><button class="go" onclick="${b}">OK</button><button class="go g" onclick="mc()">Annulla</button>`;
+function adult(){md(S.pin?PIN('Solo adulti','Scrivi il PIN','chk()'):PIN('Crea il PIN','4 numeri, solo per gli adulti','mkp()'));setTimeout(()=>$('#pn').focus(),50)}
+function chk(){$('#pn').value==S.pin?pnl():$('#pe').textContent='PIN sbagliato'}
+function mkp(){const v=$('#pn').value;if(!/^\d{4}$/.test(v)){$('#pe').textContent='Servono 4 numeri';return}S.pin=v;sv('ys',S);pnl()}
+function pnl(){const f=(k,l)=>`<label>${l}<input type="number" inputmode="numeric" value="${S[k]}" onchange="S.${k}=Math.max(0,+this.value);sv('ys',S)"></label>`;
+ md(`<h2>Area adulti</h2>${f('sw','Minuti Switch, missione completa')}${f('red','Minuti Switch, missione non completa')}${f('all','Minuti domenica con tutte le stelle')}${f('jp','Minuti pausa Jolly')}${f('jn','Gettoni Jolly al giorno')}<button class="go g" onclick="rs(this)">Azzera la settimana</button><button class="go g" onclick="S.pin='';sv('ys',S);adult()">Cambia PIN</button><button class="go" onclick="mc();render()">Chiudi</button>`)}
+function rs(b){if(b.dataset.s){W=blank();sv(K,W);mc();render()}else{b.dataset.s=1;b.textContent='Tocca ancora per confermare'}}
+$('#h1').innerHTML=[...'LA MIA MISSIONE'].map((c,i)=>`<span style="color:${['#FF6B6B','#FF9F45','#F5B700','#4CBB6E','#4D96FF','#9B5DE5'][i%6]}">${c}</span>`).join('');
+render();
+</script></body></html>
