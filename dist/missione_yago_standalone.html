@@ -1,0 +1,3060 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#4D96FF">
+  <title>La mia missione</title>
+  <style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.35 system-ui, Arial, sans-serif;
+  color: #2B2D42;
+  background: #F4F7FF;
+  color-scheme: light;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 6px;
+  max-width: 640px;
+  margin: auto;
+}
+
+h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.lk {
+  border: 0;
+  background: #E3E7F2;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font: 700 14px system-ui;
+  color: #5E6275;
+  cursor: pointer;
+}
+
+#tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px 12px;
+  position: sticky;
+  top: 0;
+  background: #F4F7FF;
+  z-index: 2;
+  max-width: 640px;
+  margin: auto;
+}
+
+.tb {
+  flex: 1;
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 0;
+  font: 800 14px system-ui;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.tb.on {
+  opacity: 1;
+  box-shadow: 0 0 0 3px #2B2D42;
+}
+
+main {
+  padding: 4px 12px 40px;
+  max-width: 640px;
+  margin: auto;
+}
+
+.banner {
+  background: #FFF3CD;
+  border: 2px solid #F5B700;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  font-size: 14px;
+  color: #5C4400;
+}
+
+.hd {
+  background: #E8F1FF;
+  border: 3px solid #4D96FF;
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 16px;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+.rt {
+  flex: 1;
+}
+
+.pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.tx {
+  display: block;
+  margin: 6px 0 2px;
+  font-size: 17px;
+}
+
+.sm {
+  font-size: 14px;
+  color: #5E6275;
+  margin-top: 4px;
+}
+
+.ck {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 4px solid var(--c);
+  background: #fff;
+  color: #fff;
+  font-size: 28px;
+  flex: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ck.on {
+  background: var(--c);
+}
+
+.go {
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
+  margin: 6px 6px 0 0;
+  font: 700 16px system-ui;
+  color: #fff;
+  background: #4D96FF;
+  cursor: pointer;
+}
+
+.go.sw {
+  background: #FF5A5F;
+}
+
+.go.g {
+  background: #7A7F9A;
+}
+
+.go.jl {
+  background: #9B5DE5;
+}
+
+.go.ok {
+  background: #2E9B56;
+}
+
+.go.warn {
+  background: #D97706;
+}
+
+.go:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.card {
+  border: 3px solid;
+  border-radius: 18px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+.ct {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.tk {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+
+.tk i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #9B5DE5;
+  border: 3px solid #9B5DE5;
+}
+
+.tk i.u {
+  background: #fff;
+}
+
+.sr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.sr span {
+  flex: 1;
+}
+
+.pt {
+  background: #F5B700;
+  border-radius: 10px;
+  padding: 3px 9px;
+}
+
+.star {
+  border: 0;
+  background: none;
+  font-size: 42px;
+  line-height: 1;
+  color: #D9DDE8;
+  padding: 0;
+  cursor: pointer;
+}
+
+.star.on {
+  color: #F5B700;
+  text-shadow: 0 0 0 #C2410C;
+}
+
+.big {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 4px 0;
+}
+
+.ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 35, 70, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9;
+  padding: 20px;
+}
+
+.box {
+  background: #fff;
+  border-radius: 22px;
+  padding: 20px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  max-height: 92vh;
+  overflow: auto;
+}
+
+.box h2 {
+  margin: 0 0 8px;
+}
+
+.box label {
+  display: block;
+  text-align: left;
+  margin: 10px 0;
+  font-weight: 600;
+}
+
+.box input {
+  display: block;
+  width: 100%;
+  font-size: 20px;
+  padding: 8px;
+  margin-top: 4px;
+  border: 2px solid #C9D3E3;
+  border-radius: 10px;
+}
+
+.box hr {
+  border: 0;
+  border-top: 1px solid #E3E7F2;
+  margin: 14px 0;
+}
+
+#tm {
+  font-size: 76px;
+  font-weight: 900;
+  color: #4D96FF;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 14px;
+  background: #E3E7F2;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #4CBB6E;
+  transition: width 0.2s linear;
+}
+
+#om,
+.er {
+  font-weight: 700;
+  font-size: 16px;
+  color: #D6336C;
+  min-height: 22px;
+  margin: 8px 0;
+}
+
+.ok-msg {
+  font-weight: 700;
+  font-size: 15px;
+  color: #1E7B45;
+  margin: 8px 0;
+}
+
+.field-err {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #D6336C;
+  margin-top: 3px;
+}
+
+.grace-box {
+  background: #F3EBFF;
+  border: 2px solid #9B5DE5;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  font-size: 14px;
+  color: #5B2B9E;
+  font-weight: 600;
+}
+
+.adult-section {
+  text-align: left;
+  background: #F7F9FF;
+  border: 1px solid #DCE4F5;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+
+.adult-section h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #2B2D42;
+}
+
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="h1"></h1>
+    <button type="button" class="lk" id="adult-btn">🔒 Adulti</button>
+  </header>
+  <nav id="tabs" aria-label="Giorni della settimana"></nav>
+  <main id="main"></main>
+
+  <div class="ov" id="ov" hidden>
+    <div class="box" role="dialog" aria-modal="true" aria-labelledby="ot">
+      <h2 id="ot"></h2>
+      <div id="tm"></div>
+      <div class="bar"><i id="bi"></i></div>
+      <div id="og" class="grace-box" hidden></div>
+      <p id="om"></p>
+      <div id="ob"></div>
+    </div>
+  </div>
+
+  <div class="ov" id="md" hidden></div>
+
+  <script>
+(function() {
+  'use strict';
+  const __mods = {
+"src/main.js": function(__exp, __req) {
+const { DEFAULT_SETTINGS, STORAGE_KEYS, SWITCH_WARNING_SECONDS } = __req("src/core/config.js");
+const { getDayIndex, getDayPlan, getWeekKey, loadOrCreateWeek, markActivityDone, saveWeek, toggleActivity, toggleStar } = __req("src/core/missions.js");
+const { getDailySwitchBalance, recordSwitchUsage, resetDailySwitchUsage } = __req("src/core/minutes.js");
+const { commitJollyConsumption, getJollyStatus, restoreOneJolly } = __req("src/core/jolly.js");
+const { createBlankWeek, sanitizeSettings } = __req("src/core/validation.js");
+const { createTimerController } = __req("src/core/timer.js");
+const { createStorage } = __req("src/data/storage.js");
+const { runMigrationIfNeeded } = __req("src/data/migration.js");
+const { createBrowserPlatform } = __req("src/platform/platform.js");
+const { renderMainView, renderTabs, renderTitle } = __req("src/ui/mainView.js");
+const { createTimerView } = __req("src/ui/timerView.js");
+const { createAdultView } = __req("src/ui/adultView.js");
+/**
+ * Bootstrap dell'applicazione modulare Missione Yago (Fase 3).
+ */
+function bootApp() {
+  const h1El = document.querySelector('#h1');
+  const tabsEl = document.querySelector('#tabs');
+  const mainEl = document.querySelector('#main');
+  const overlayEl = document.querySelector('#ov');
+  const modalEl = document.querySelector('#md');
+  const adultBtn = document.querySelector('#adult-btn');
+
+  const storage = createStorage();
+  const platform = createBrowserPlatform();
+
+  let storageWarning = '';
+  let migrationWarnings = [];
+
+  // 1. Verifica disponibilità storage e migrazione non distruttiva v1 -> v2
+  if (!storage.isAvailable()) {
+    storageWarning = 'Archiviazione locale non disponibile: i progressi non verranno salvati alla chiusura.';
+  } else {
+    const mig = runMigrationIfNeeded(storage);
+    if (!mig.ok) {
+      storageWarning = 'Attenzione: problema durante la migrazione dei dati esistenti. I dati originali sono stati conservati.';
+    }
+    if (mig.warnings && mig.warnings.length > 0) {
+      migrationWarnings = mig.warnings;
+    }
+  }
+
+  // 2. Caricamento impostazioni v2
+  let settings = { ...DEFAULT_SETTINGS };
+  const settingsRes = storage.readJson(STORAGE_KEYS.SETTINGS);
+  if (settingsRes.ok && settingsRes.data) {
+    const sanitized = sanitizeSettings(settingsRes.data);
+    settings = { ...sanitized.settings };
+    if (settingsRes.data.pinHash && settingsRes.data.pinSalt) {
+      settings.pinHash = settingsRes.data.pinHash;
+      settings.pinSalt = settingsRes.data.pinSalt;
+    }
+  } else if (!settingsRes.ok) {
+    storageWarning = 'Impossibile leggere le impostazioni salvate: usati i valori predefiniti.';
+  }
+
+  // 3. Stato settimana e giorno corrente
+  let todayWeekKey = getWeekKey();
+  let todayDayIndex = getDayIndex();
+  let currentDayIndex = todayDayIndex;
+  let weekState = loadWeekSafe(todayWeekKey);
+
+  function loadWeekSafe(weekKey) {
+    const res = loadOrCreateWeek(storage, weekKey);
+    if (!res.ok) {
+      storageWarning = 'Attenzione: impossibile leggere i dati della settimana corrente. Dati originali non sovrascritti.';
+    }
+    return res.week;
+  }
+
+  function persistWeek(targetWeek = weekState) {
+    const res = saveWeek(storage, targetWeek);
+    if (!res.ok) {
+      storageWarning = 'Attenzione: impossibile salvare i progressi (memoria piena o archiviazione bloccata).';
+    }
+  }
+
+  function persistSettings(nextSettings) {
+    settings = nextSettings;
+    const res = storage.writeJson(STORAGE_KEYS.SETTINGS, settings);
+    if (!res.ok) {
+      storageWarning = 'Attenzione: impossibile salvare le impostazioni.';
+    }
+  }
+
+  /** Aggiorna una specifica settimana (anche diversa da quella visualizzata, es. dopo mezzanotte). */
+  function mutateWeekByKey(targetWeekKey, mutator) {
+    if (targetWeekKey === weekState.weekKey) {
+      mutator(weekState);
+      persistWeek(weekState);
+    } else {
+      const other = loadWeekSafe(targetWeekKey);
+      mutator(other);
+      persistWeek(other);
+    }
+  }
+
+  /** Controlla cambio giorno / cambio settimana se la pagina resta aperta oltre la mezzanotte. */
+  function syncCalendarIfNeeded() {
+    const nowWeekKey = getWeekKey();
+    const nowDayIndex = getDayIndex();
+    let changed = false;
+
+    if (nowWeekKey !== todayWeekKey) {
+      todayWeekKey = nowWeekKey;
+      todayDayIndex = nowDayIndex;
+      currentDayIndex = nowDayIndex;
+      weekState = loadWeekSafe(todayWeekKey);
+      changed = true;
+    } else if (nowDayIndex !== todayDayIndex) {
+      const wasOnToday = currentDayIndex === todayDayIndex;
+      todayDayIndex = nowDayIndex;
+      if (wasOnToday) {
+        currentDayIndex = nowDayIndex;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  // 4. Timer View + Controller persistente
+  const timerView = createTimerView(overlayEl);
+  let tickInterval = null;
+
+  const timerController = createTimerController({
+    storage,
+    platform,
+    onCommitSwitchSeconds: (wk, dayIdx, deltaSeconds) => {
+      mutateWeekByKey(wk, (w) => recordSwitchUsage(w, dayIdx, deltaSeconds));
+      renderAll();
+    },
+    onCommitJolly: (wk, dayIdx) => {
+      mutateWeekByKey(wk, (w) => commitJollyConsumption(w, dayIdx, settings));
+      renderAll();
+    },
+    onMarkActivityDone: (wk, dayIdx, actId) => {
+      mutateWeekByKey(wk, (w) => markActivityDone(w, dayIdx, actId, true));
+      renderAll();
+    },
+    onStateChange: (snapshot) => {
+      timerView.render(snapshot);
+      syncTickLoop(snapshot);
+    },
+  });
+
+  function syncTickLoop(snapshot) {
+    if (snapshot && snapshot.status === 'running') {
+      if (!tickInterval) {
+        tickInterval = setInterval(() => {
+          const snap = timerController.evaluate();
+          timerView.render(snap);
+        }, 250);
+      }
+    } else if (tickInterval) {
+      clearInterval(tickInterval);
+      tickInterval = null;
+    }
+  }
+
+  // 5. Area Adulti
+  const adultView = createAdultView(modalEl, {
+    getState: () => ({
+      settings,
+      weekState,
+      currentDayIndex,
+      migrationWarnings,
+    }),
+    onSaveSettings: (nextSettings) => {
+      persistSettings(nextSettings);
+      renderAll();
+    },
+    onRestoreJolly: () => {
+      restoreOneJolly(weekState, currentDayIndex);
+      persistWeek(weekState);
+      renderAll();
+    },
+    onResetDaySwitch: () => {
+      resetDailySwitchUsage(weekState, currentDayIndex);
+      persistWeek(weekState);
+      renderAll();
+    },
+    onResetWeek: () => {
+      weekState = createBlankWeek(weekState.weekKey);
+      persistWeek(weekState);
+      renderAll();
+    },
+    onClose: () => {
+      renderAll();
+    },
+  });
+
+  // 6. Render generale
+  function renderAll() {
+    syncCalendarIfNeeded();
+    renderTabs(tabsEl, currentDayIndex);
+    renderMainView(mainEl, {
+      weekState,
+      currentDayIndex,
+      settings,
+      storageWarning,
+    });
+  }
+
+  // 7. Event listeners delegati
+  tabsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="select-day"]');
+    if (!btn) return;
+    currentDayIndex = Number(btn.dataset.day);
+    renderAll();
+  });
+
+  mainEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn || btn.disabled) return;
+    const action = btn.dataset.action;
+
+    syncCalendarIfNeeded();
+
+    if (action === 'toggle-activity') {
+      toggleActivity(weekState, currentDayIndex, btn.dataset.id);
+      persistWeek(weekState);
+      renderAll();
+    } else if (action === 'toggle-star') {
+      toggleStar(weekState, currentDayIndex, Number(btn.dataset.star));
+      persistWeek(weekState);
+      renderAll();
+    } else if (action === 'start-activity-timer') {
+      const act = getDayPlan(currentDayIndex).find((r) => r.id === btn.dataset.id);
+      if (!act || !act.tm) return;
+      timerController.start({
+        type: 'activity',
+        weekKey: weekState.weekKey,
+        dayIndex: currentDayIndex,
+        activityId: act.id,
+        label: act.l,
+        totalSeconds: act.tm,
+        endMessage: 'Tempo finito! Hai finito?',
+        endBeeps: 4,
+      });
+    } else if (action === 'start-switch') {
+      const balance = getDailySwitchBalance(currentDayIndex, weekState, settings);
+      if (!balance.canStart) return;
+      timerController.start({
+        type: 'switch',
+        weekKey: weekState.weekKey,
+        dayIndex: currentDayIndex,
+        activityId: 'ric',
+        label: 'Switch',
+        totalSeconds: balance.remainingSeconds,
+        warnAtSeconds: SWITCH_WARNING_SECONDS,
+        warnMessage: 'Mancano 5 minuti: salvo la partita!',
+        endMessage: 'Tempo finito! Spengo sereno e consegno la Switch alla mamma.',
+        endBeeps: 5,
+      });
+    } else if (action === 'start-jolly') {
+      const jolly = getJollyStatus(weekState.days[currentDayIndex], settings);
+      if (!jolly.canUse) return;
+      timerController.start({
+        type: 'jolly',
+        weekKey: weekState.weekKey,
+        dayIndex: currentDayIndex,
+        label: 'Pausa Jolly',
+        totalSeconds: settings.jp * 60,
+        endMessage: 'Pausa finita! Ricomincio con calma.',
+        endBeeps: 4,
+      });
+    }
+  });
+
+  overlayEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-timer-action]');
+    if (!btn) return;
+    const action = btn.dataset.timerAction;
+
+    if (action === 'pause') {
+      timerController.pause();
+    } else if (action === 'resume') {
+      timerController.resume();
+    } else if (action === 'cancel-jolly') {
+      timerController.cancelJollyGrace();
+      renderAll();
+    } else if (action === 'ask-stop') {
+      timerView.setConfirmingStop(true);
+      timerView.render(timerController.getSnapshot());
+    } else if (action === 'abort-stop') {
+      timerView.setConfirmingStop(false);
+      timerView.render(timerController.getSnapshot());
+    } else if (action === 'confirm-stop') {
+      timerController.stop();
+      renderAll();
+    } else if (action === 'complete-done') {
+      timerController.completeAndClose(true);
+      renderAll();
+    } else if (action === 'complete-close') {
+      timerController.completeAndClose(false);
+      renderAll();
+    }
+  });
+
+  adultBtn.addEventListener('click', () => adultView.open());
+
+  // 8. Gestione standby / ritorno in primo piano / cambio giorno
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      if (syncCalendarIfNeeded()) {
+        renderAll();
+      }
+      timerController.handleVisibilityChange(true);
+    }
+  });
+
+  window.addEventListener('pageshow', () => {
+    if (syncCalendarIfNeeded()) {
+      renderAll();
+    }
+    timerController.handleVisibilityChange(true);
+  });
+
+  setInterval(() => {
+    if (syncCalendarIfNeeded()) {
+      renderAll();
+    }
+  }, 60_000);
+
+  // 9. Primo render + eventuale ripristino timer persistito
+  renderTitle(h1El);
+  renderAll();
+  timerController.restore();
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootApp);
+  } else {
+    bootApp();
+  }
+}
+
+__exp.bootApp = bootApp;
+},
+"src/core/config.js": function(__exp, __req) {
+/**
+ * Configurazione centrale, definizioni attività, piani settimanali e limiti di validazione.
+ * Preserva fedelmente i testi, i colori e l'ordine della baseline (D1, D2, D4).
+ */
+
+const SCHEMA_VERSION = 2;
+
+const STORAGE_KEYS = Object.freeze({
+  META: 'yago_meta',
+  SETTINGS: 'yago_settings',
+  ACTIVE_TIMER: 'yago_active_timer',
+  WEEK_PREFIX: 'yago_week_',
+  LEGACY_SETTINGS: 'ys',
+  LEGACY_WEEK_PREFIX: 'yw',
+});
+
+const DAYS = Object.freeze(['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM']);
+const DAY_NAMES = Object.freeze([
+  'Lunedì',
+  'Martedì',
+  'Mercoledì',
+  'Giovedì',
+  'Venerdì',
+  'Sabato',
+  'Domenica',
+]);
+
+const DAY_COLORS = Object.freeze([
+  '#FF6B6B',
+  '#FF9F45',
+  '#F5B700',
+  '#4CBB6E',
+  '#4D96FF',
+  '#4D96FF',
+  '#9B5DE5',
+]);
+
+const COLORS = Object.freeze({
+  DARK: '#2B2D42',
+  WHITE: '#fff',
+});
+
+const DEFAULT_SETTINGS = Object.freeze({
+  sw: 60,   // Minuti Switch, missione completa
+  red: 30,  // Minuti Switch, missione non completa
+  all: 60,  // Minuti domenica con tutte le stelle
+  jp: 5,    // Minuti pausa Jolly
+  jn: 2,    // Gettoni Jolly al giorno
+});
+
+const SETTINGS_LIMITS = Object.freeze({
+  sw: { min: 5, max: 180, label: 'Minuti Switch, missione completa' },
+  red: { min: 0, max: 180, label: 'Minuti Switch, missione non completa' },
+  all: { min: 0, max: 180, label: 'Minuti domenica con tutte le stelle' },
+  jp: { min: 1, max: 30, label: 'Minuti pausa Jolly' },
+  jn: { min: 0, max: 10, label: 'Gettoni Jolly al giorno' },
+});
+
+/** Finestra di grazia in secondi per annullare un Jolly (Decisione D3). */
+const JOLLY_GRACE_SECONDS = 10;
+
+/** Soglia avviso prima della fine della sessione Switch (5 minuti). */
+const SWITCH_WARNING_SECONDS = 300;
+
+/** Stelle serali (lunedì–venerdì): 4 stelle/giorno = 20 stelle max, 25 min extra max. */
+const STAR_POINTS = Object.freeze([2, 1, 1, 1]);
+const STAR_LABELS = Object.freeze([
+  'Spengo la Switch senza litigare',
+  'Mattina e scuola senza parolacce',
+  'Pomeriggio e sera senza parolacce',
+  'Non chiedo tempo in più per la Switch',
+]);
+
+const MAX_WEEKLY_STARS = STAR_POINTS.length * 5; // 20
+const MAX_WEEKLY_EXTRA_MINUTES =
+  STAR_POINTS.reduce((sum, p) => sum + p, 0) * 5; // 25
+
+function makeActivity(id, l, x, c, p, tc, extra = {}) {
+  return Object.freeze({ id, l, x, c, p, tc, ...extra });
+}
+
+const ACTIVITIES = Object.freeze({
+  MAT: makeActivity('mat', 'MATTINO', 'Mi lavo, mi vesto, faccio colazione', '#F5B700', '#FFF8DC', COLORS.DARK),
+  POM: makeActivity('pom', 'POMERIGGIO', 'Merenda e 15 minuti di relax libero (no schermi)', '#FF9F45', '#FFF1E0', COLORS.DARK),
+  TOR: makeActivity('tor', 'APPENA TORNO', 'Controllo di avere lo zaino e la merenda', '#4CBB6E', '#E8F7EC', COLORS.WHITE),
+  BLO: makeActivity('blo', 'BLOCCO GIOCHI', 'Timer 10 minuti. Metto a posto i giochi sul pavimento', '#2EC4B6', '#E0F7F5', COLORS.WHITE, { tm: 600 }),
+  PRE: makeActivity('pre', 'PREPARAZIONE', 'Timer 5 minuti. Preparo lo zaino', '#4D96FF', '#E8F1FF', COLORS.WHITE, { tm: 300 }),
+  RIC: makeActivity('ric', 'RICOMPENSA!', 'Tempo di SWITCH', '#FF5A5F', '#FFECEC', COLORS.WHITE, { sw: true }),
+  AVV: makeActivity('avv', 'AVVISO', 'Salvo e spengo al suono', '#9B5DE5', '#F3EBFF', COLORS.WHITE),
+  SE1: makeActivity('se1', 'SERA', 'Doccia/pigiama, cena, lavare i denti', '#D6336C', '#FFE8F0', COLORS.WHITE),
+  SE2: makeActivity('se2', 'SERA', 'Momento calmo e nanna', '#5C4DB1', '#ECE9FA', COLORS.WHITE),
+  POMC: makeActivity('pom', 'POMERIGGIO COMPITI', 'Faccio i compiti e comincio il riordino dello zaino', '#FF9F45', '#FFF1E0', COLORS.DARK),
+  POMS: makeActivity('tor', 'POMERIGGIO SCOUT', 'Preparo lo zaino scout e vado agli scout', '#4CBB6E', '#E8F7EC', COLORS.WHITE),
+  ORG: makeActivity('tor', 'ORGANIZZO DOMANI', 'Finire i compiti e preparo lo zaino per domani', '#4CBB6E', '#E8F7EC', COLORS.WHITE),
+  RICD: makeActivity('ric', 'RICOMPENSA!', 'Gioco con i minuti guadagnati durante la settimana', '#FF5A5F', '#FFECEC', COLORS.WHITE, { sw: true }),
+});
+
+/**
+ * Ordine attività feriali preservato come da Decisione D4:
+ * POMERIGGIO prima di APPENA TORNO.
+ */
+const WEEKDAY_ACTIVITIES = Object.freeze([
+  ACTIVITIES.MAT,
+  ACTIVITIES.POM,
+  ACTIVITIES.TOR,
+  ACTIVITIES.BLO,
+  ACTIVITIES.PRE,
+  ACTIVITIES.RIC,
+  ACTIVITIES.AVV,
+  ACTIVITIES.SE1,
+  ACTIVITIES.SE2,
+]);
+
+const SATURDAY_ACTIVITIES = Object.freeze([
+  ACTIVITIES.MAT,
+  ACTIVITIES.POMC,
+  ACTIVITIES.POMS,
+  ACTIVITIES.BLO,
+  ACTIVITIES.RIC,
+  ACTIVITIES.AVV,
+  ACTIVITIES.SE1,
+  ACTIVITIES.SE2,
+]);
+
+const SUNDAY_ACTIVITIES = Object.freeze([
+  ACTIVITIES.MAT,
+  ACTIVITIES.POM,
+  ACTIVITIES.ORG,
+  ACTIVITIES.BLO,
+  ACTIVITIES.RICD,
+  ACTIVITIES.AVV,
+  ACTIVITIES.SE1,
+  ACTIVITIES.SE2,
+]);
+
+/**
+ * Piani settimanali (indice 0 = Lunedì ... 6 = Domenica).
+ *
+ * Regole di sblocco approvate:
+ * - D1 (Lun-Ven): solo BLOCCO GIOCHI ('blo') + PREPARAZIONE ('pre').
+ * - Sabato: POMERIGGIO COMPITI ('pom') + POMERIGGIO SCOUT ('tor').
+ * - D2 (Domenica): nessun prerequisito extra; i minuti già guadagnati sono utilizzabili.
+ */
+const WEEKLY_PLAN = Object.freeze([
+  WEEKDAY_ACTIVITIES,
+  WEEKDAY_ACTIVITIES,
+  WEEKDAY_ACTIVITIES,
+  WEEKDAY_ACTIVITIES,
+  WEEKDAY_ACTIVITIES,
+  SATURDAY_ACTIVITIES,
+  SUNDAY_ACTIVITIES,
+]);
+
+const UNLOCK_REQUIRED_IDS = Object.freeze([
+  Object.freeze(['blo', 'pre']), // Lunedì (D1)
+  Object.freeze(['blo', 'pre']), // Martedì (D1)
+  Object.freeze(['blo', 'pre']), // Mercoledì (D1)
+  Object.freeze(['blo', 'pre']), // Giovedì (D1)
+  Object.freeze(['blo', 'pre']), // Venerdì (D1)
+  Object.freeze(['pom', 'tor']), // Sabato (Compiti e Scout)
+  Object.freeze([]),             // Domenica (D2: minuti già guadagnati sempre utilizzabili)
+]);
+
+/** Formatta una durata in minuti in italiano naturale (es. 60 -> "1 ora", 45 -> "45 minuti"). */
+function formatMinutesLabel(minutes) {
+  const m = Math.max(0, Math.round(Number(minutes) || 0));
+  if (m === 60) return '1 ora';
+  if (m === 1) return '1 minuto';
+  return `${m} minuti`;
+}
+
+/** Intestazione descrittiva del giorno, sempre allineata alle regole e ai parametri correnti. */
+function getDayHeader(dayIndex, settings = DEFAULT_SETTINGS) {
+  const fullLabel = formatMinutesLabel(settings.sw);
+  if (dayIndex < 5) {
+    return `Da lunedì a venerdì: completo Blocco Giochi e Preparazione zaino per sbloccare ${fullLabel} di Switch!`;
+  }
+  if (dayIndex === 5) {
+    return `Sabato: completo compiti e scout per sbloccare ${fullLabel} di Switch!`;
+  }
+  return 'Domenica: i minuti guadagnati con le stelle in settimana sono già pronti da usare per la Switch!';
+}
+
+__exp.formatMinutesLabel = formatMinutesLabel;
+__exp.getDayHeader = getDayHeader;
+__exp.SCHEMA_VERSION = SCHEMA_VERSION;
+__exp.STORAGE_KEYS = STORAGE_KEYS;
+__exp.DAYS = DAYS;
+__exp.DAY_NAMES = DAY_NAMES;
+__exp.DAY_COLORS = DAY_COLORS;
+__exp.COLORS = COLORS;
+__exp.DEFAULT_SETTINGS = DEFAULT_SETTINGS;
+__exp.SETTINGS_LIMITS = SETTINGS_LIMITS;
+__exp.JOLLY_GRACE_SECONDS = JOLLY_GRACE_SECONDS;
+__exp.SWITCH_WARNING_SECONDS = SWITCH_WARNING_SECONDS;
+__exp.STAR_POINTS = STAR_POINTS;
+__exp.STAR_LABELS = STAR_LABELS;
+__exp.MAX_WEEKLY_STARS = MAX_WEEKLY_STARS;
+__exp.MAX_WEEKLY_EXTRA_MINUTES = MAX_WEEKLY_EXTRA_MINUTES;
+__exp.ACTIVITIES = ACTIVITIES;
+__exp.WEEKLY_PLAN = WEEKLY_PLAN;
+__exp.UNLOCK_REQUIRED_IDS = UNLOCK_REQUIRED_IDS;
+},
+"src/core/missions.js": function(__exp, __req) {
+const { UNLOCK_REQUIRED_IDS, WEEKLY_PLAN } = __req("src/core/config.js");
+const { createBlankWeek } = __req("src/core/validation.js");
+/**
+ * Motore delle missioni: calcolo giorno/settimana (ora locale), prerequisiti di sblocco
+ * e completamento attività.
+ */
+
+/** Restituisce l'indice del giorno (0 = Lunedì ... 6 = Domenica) in ora locale. */
+function getDayIndex(date = new Date()) {
+  return (date.getDay() + 6) % 7;
+}
+
+/**
+ * Restituisce la chiave settimana normalizzata YYYY-MM-DD (lunedì della settimana in ora locale).
+ * Zero-padded per garantire ordinamento cronologico affidabile.
+ */
+function getWeekKey(date = new Date()) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - getDayIndex(d));
+  const y = String(d.getFullYear()).padStart(4, '0');
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getDayPlan(dayIndex) {
+  return WEEKLY_PLAN[dayIndex] || WEEKLY_PLAN[0];
+}
+
+function getUnlockRequiredIds(dayIndex) {
+  return UNLOCK_REQUIRED_IDS[dayIndex] || [];
+}
+
+/**
+ * Verifica se la missione di sblocco Switch del giorno è completata.
+ * - D1 (Lun–Ven): richiede SOLO 'blo' (BLOCCO GIOCHI) e 'pre' (PREPARAZIONE).
+ * - Sabato: richiede 'pom' (COMPITI) e 'tor' (SCOUT).
+ * - D2 (Domenica): nessun prerequisito (array vuoto -> true).
+ */
+function isMissionComplete(dayIndex, dayState) {
+  const required = getUnlockRequiredIds(dayIndex);
+  if (required.length === 0) return true;
+  if (!dayState || !dayState.dn) return false;
+  return required.every((id) => Boolean(dayState.dn[id]));
+}
+
+function toggleActivity(weekState, dayIndex, activityId) {
+  const day = weekState.days[dayIndex];
+  if (!day) return weekState;
+  day.dn[activityId] = !day.dn[activityId];
+  return weekState;
+}
+
+function markActivityDone(weekState, dayIndex, activityId, done = true) {
+  const day = weekState.days[dayIndex];
+  if (!day) return weekState;
+  day.dn[activityId] = Boolean(done);
+  return weekState;
+}
+
+function toggleStar(weekState, dayIndex, starIndex) {
+  const day = weekState.days[dayIndex];
+  if (!day || dayIndex < 0 || dayIndex >= 5) return weekState;
+  if (starIndex < 0 || starIndex >= day.s.length) return weekState;
+  day.s[starIndex] = day.s[starIndex] ? 0 : 1;
+  return weekState;
+}
+
+/** Carica la settimana da storage o ne crea una nuova se assente. */
+function loadOrCreateWeek(storage, weekKey) {
+  const key = storage.weekStorageKey(weekKey);
+  const res = storage.readJson(key);
+  if (!res.ok) {
+    return { ok: false, errorCode: res.errorCode, week: createBlankWeek(weekKey) };
+  }
+  if (res.missing || !res.data) {
+    return { ok: true, week: createBlankWeek(weekKey), created: true };
+  }
+  return { ok: true, week: res.data, created: false };
+}
+
+function saveWeek(storage, weekState) {
+  const key = storage.weekStorageKey(weekState.weekKey);
+  return storage.writeJson(key, weekState);
+}
+
+__exp.getDayIndex = getDayIndex;
+__exp.getWeekKey = getWeekKey;
+__exp.getDayPlan = getDayPlan;
+__exp.getUnlockRequiredIds = getUnlockRequiredIds;
+__exp.isMissionComplete = isMissionComplete;
+__exp.toggleActivity = toggleActivity;
+__exp.markActivityDone = markActivityDone;
+__exp.toggleStar = toggleStar;
+__exp.loadOrCreateWeek = loadOrCreateWeek;
+__exp.saveWeek = saveWeek;
+},
+"src/core/validation.js": function(__exp, __req) {
+const { DEFAULT_SETTINGS, SETTINGS_LIMITS, STAR_POINTS } = __req("src/core/config.js");
+/**
+ * Validazione rigorosa dei parametri dell'Area Adulti e delle strutture dati.
+ * Non accetta NaN, valori negativi, decimali o fuori range.
+ */
+
+function parseStrictInteger(raw) {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || !Number.isInteger(raw)) return null;
+    return raw;
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!/^-?\d+$/.test(trimmed)) return null;
+    const n = Number(trimmed);
+    if (!Number.isSafeInteger(n)) return null;
+    return n;
+  }
+  return null;
+}
+
+/**
+ * Valida un oggetto impostazioni completo (usato al salvataggio nell'Area Adulti).
+ * Restituisce { ok: boolean, value?: object, errors: Record<string, string> }.
+ */
+function validateSettings(input) {
+  const errors = {};
+  const value = {};
+
+  if (!input || typeof input !== 'object') {
+    return { ok: false, errors: { _form: 'Impostazioni non valide.' } };
+  }
+
+  for (const [key, rule] of Object.entries(SETTINGS_LIMITS)) {
+    const parsed = parseStrictInteger(input[key]);
+    if (parsed === null) {
+      errors[key] = `${rule.label}: inserisci un numero intero valido.`;
+      continue;
+    }
+    if (parsed < rule.min || parsed > rule.max) {
+      errors[key] = `${rule.label}: deve essere compreso tra ${rule.min} e ${rule.max}.`;
+      continue;
+    }
+    value[key] = parsed;
+  }
+
+  if (
+    errors.sw === undefined &&
+    errors.red === undefined &&
+    value.red > value.sw
+  ) {
+    errors.red = `I minuti con missione non completa (${value.red}) non possono superare quelli con missione completa (${value.sw}).`;
+  }
+
+  const ok = Object.keys(errors).length === 0;
+  return ok ? { ok: true, value, errors: {} } : { ok: false, errors };
+}
+
+/**
+ * Sanitizza impostazioni esistenti (es. da storage legacy o parziale),
+ * sostituendo eventuali valori corrotti (NaN, null, fuori range) con i default sicuri
+ * e registrando eventuali correzioni.
+ */
+function sanitizeSettings(raw) {
+  const result = { ...DEFAULT_SETTINGS };
+  const warnings = [];
+
+  if (!raw || typeof raw !== 'object') {
+    return { settings: result, warnings: ['Impostazioni assenti o non valide: usati i valori predefiniti.'] };
+  }
+
+  for (const [key, rule] of Object.entries(SETTINGS_LIMITS)) {
+    if (raw[key] === undefined) continue;
+    const parsed = parseStrictInteger(raw[key]);
+    if (parsed === null || parsed < rule.min || parsed > rule.max) {
+      warnings.push(`Parametro "${key}" non valido (${String(raw[key])}): ripristinato a ${DEFAULT_SETTINGS[key]}.`);
+      result[key] = DEFAULT_SETTINGS[key];
+    } else {
+      result[key] = parsed;
+    }
+  }
+
+  if (result.red > result.sw) {
+    warnings.push(`Parametro "red" (${result.red}) maggiore di "sw" (${result.sw}): ridotto a ${result.sw}.`);
+    result.red = result.sw;
+  }
+
+  return { settings: result, warnings };
+}
+
+function isValidPinFormat(pin) {
+  return typeof pin === 'string' && /^\d{4}$/.test(pin);
+}
+
+/** Crea una struttura giorno vuota in schema v2. */
+function createBlankDay() {
+  return {
+    dn: {},
+    j: 0,
+    s: STAR_POINTS.map(() => 0),
+    switchUsedSeconds: 0,
+  };
+}
+
+/** Crea una struttura settimana vuota (7 giorni, Lun..Dom) in schema v2. */
+function createBlankWeek(weekKey) {
+  return {
+    weekKey,
+    days: Array.from({ length: 7 }, () => createBlankDay()),
+  };
+}
+
+/** Verifica coerenza strutturale di un oggetto giorno v2. */
+function isValidDayState(day) {
+  if (!day || typeof day !== 'object') return false;
+  if (!day.dn || typeof day.dn !== 'object' || Array.isArray(day.dn)) return false;
+  if (!Number.isInteger(day.j) || day.j < 0) return false;
+  if (!Array.isArray(day.s) || day.s.length !== STAR_POINTS.length) return false;
+  if (!day.s.every((v) => v === 0 || v === 1)) return false;
+  if (!Number.isInteger(day.switchUsedSeconds) || day.switchUsedSeconds < 0) return false;
+  return true;
+}
+
+/** Verifica coerenza strutturale di un oggetto settimana v2. */
+function isValidWeekState(week) {
+  if (!week || typeof week !== 'object') return false;
+  if (typeof week.weekKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(week.weekKey)) return false;
+  if (!Array.isArray(week.days) || week.days.length !== 7) return false;
+  return week.days.every(isValidDayState);
+}
+
+__exp.parseStrictInteger = parseStrictInteger;
+__exp.validateSettings = validateSettings;
+__exp.sanitizeSettings = sanitizeSettings;
+__exp.isValidPinFormat = isValidPinFormat;
+__exp.createBlankDay = createBlankDay;
+__exp.createBlankWeek = createBlankWeek;
+__exp.isValidDayState = isValidDayState;
+__exp.isValidWeekState = isValidWeekState;
+},
+"src/core/minutes.js": function(__exp, __req) {
+const { DEFAULT_SETTINGS } = __req("src/core/config.js");
+const { computeDailySwitchAllowance } = __req("src/core/rewards.js");
+/**
+ * Gestione del saldo minuti Switch giornaliero:
+ * distingue sempre minuti guadagnati, utilizzati e residui.
+ * Impedisce avvii multipli infiniti e minuti gratuiti da sessioni interrotte.
+ */
+
+function getDailySwitchBalance(dayIndex, weekState, settings = DEFAULT_SETTINGS) {
+  const allowance = computeDailySwitchAllowance(dayIndex, weekState, settings);
+  const dayState = weekState?.days?.[dayIndex];
+
+  const earnedSeconds = Math.max(0, Math.round(allowance.earnedMinutes * 60));
+  const usedSeconds = Math.max(0, Math.floor(dayState?.switchUsedSeconds || 0));
+  const remainingSeconds = Math.max(0, earnedSeconds - usedSeconds);
+
+  return {
+    ...allowance,
+    earnedSeconds,
+    usedSeconds,
+    remainingSeconds,
+    usedMinutes: Math.floor(usedSeconds / 60),
+    remainingMinutesCeil: Math.ceil(remainingSeconds / 60),
+    canStart: remainingSeconds > 0,
+    exhausted: earnedSeconds > 0 && remainingSeconds === 0,
+  };
+}
+
+/**
+ * Registra secondi di Switch effettivamente fruiti nel giorno specificato.
+ * Non accetta valori negativi o NaN.
+ */
+function recordSwitchUsage(weekState, dayIndex, deltaSeconds) {
+  const day = weekState?.days?.[dayIndex];
+  if (!day) return 0;
+  const safeDelta = Number.isFinite(deltaSeconds) ? Math.max(0, Math.round(deltaSeconds)) : 0;
+  if (safeDelta === 0) return day.switchUsedSeconds || 0;
+  day.switchUsedSeconds = Math.max(0, Math.floor(day.switchUsedSeconds || 0)) + safeDelta;
+  return day.switchUsedSeconds;
+}
+
+/**
+ * Consente all'Area Adulti di azzerare i minuti Switch usati del giorno (es. avvio accidentale).
+ */
+function resetDailySwitchUsage(weekState, dayIndex) {
+  const day = weekState?.days?.[dayIndex];
+  if (!day) return;
+  day.switchUsedSeconds = 0;
+  day.dn.ric = false;
+}
+
+/** Formatta secondi in formato leggibile MM:SS o "X min". */
+function formatDurationCompact(totalSeconds) {
+  const s = Math.max(0, Math.ceil(totalSeconds));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  if (secs === 0) return `${mins} min`;
+  if (mins === 0) return `${secs} sec`;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+__exp.getDailySwitchBalance = getDailySwitchBalance;
+__exp.recordSwitchUsage = recordSwitchUsage;
+__exp.resetDailySwitchUsage = resetDailySwitchUsage;
+__exp.formatDurationCompact = formatDurationCompact;
+},
+"src/core/rewards.js": function(__exp, __req) {
+const { DEFAULT_SETTINGS, MAX_WEEKLY_EXTRA_MINUTES, MAX_WEEKLY_STARS, STAR_POINTS, formatMinutesLabel } = __req("src/core/config.js");
+const { isMissionComplete } = __req("src/core/missions.js");
+/**
+ * Sistema delle ricompense: calcolo stelle settimanali e quota giornaliera Switch.
+ */
+
+function computeWeeklyStars(weekState) {
+  let stars = 0;
+  let extraMinutes = 0;
+  for (let dayIndex = 0; dayIndex < 5; dayIndex++) {
+    const day = weekState?.days?.[dayIndex];
+    if (!day || !Array.isArray(day.s)) continue;
+    for (let j = 0; j < STAR_POINTS.length; j++) {
+      if (day.s[j]) {
+        stars += 1;
+        extraMinutes += STAR_POINTS[j];
+      }
+    }
+  }
+  return {
+    stars,
+    extraMinutes,
+    maxStars: MAX_WEEKLY_STARS,
+    maxExtraMinutes: MAX_WEEKLY_EXTRA_MINUTES,
+    allStarsEarned: stars === MAX_WEEKLY_STARS,
+  };
+}
+
+/**
+ * Calcola i minuti Switch spettanti per il giorno specificato.
+ * - Lun–Ven (D1): settings.sw se completati BLOCCO GIOCHI + PREPARAZIONE, altrimenti settings.red.
+ * - Sabato: settings.sw se completati COMPITI + SCOUT, altrimenti settings.red.
+ * - Domenica (D2): settings.all se tutte le 20 stelle sono accese, altrimenti i minuti
+ *   guadagnati dalle stelle (sempre utilizzabili senza prerequisiti extra la domenica).
+ */
+function computeDailySwitchAllowance(dayIndex, weekState, settings = DEFAULT_SETTINGS) {
+  const starsSummary = computeWeeklyStars(weekState);
+  const dayState = weekState?.days?.[dayIndex];
+
+  if (dayIndex === 6) {
+    const earnedMinutes = starsSummary.allStarsEarned
+      ? settings.all
+      : starsSummary.extraMinutes;
+    return {
+      earnedMinutes,
+      missionComplete: true,
+      isSunday: true,
+      allStarsEarned: starsSummary.allStarsEarned,
+      starsSummary,
+    };
+  }
+
+  const missionComplete = isMissionComplete(dayIndex, dayState);
+  const earnedMinutes = missionComplete ? settings.sw : settings.red;
+  return {
+    earnedMinutes,
+    missionComplete,
+    isSunday: false,
+    allStarsEarned: starsSummary.allStarsEarned,
+    starsSummary,
+  };
+}
+
+/** Testo descrittivo per la riga RICOMPENSA! coerente con i parametri correnti. */
+function getSwitchCardText(dayIndex, allowance, settings = DEFAULT_SETTINGS) {
+  if (dayIndex === 6) {
+    if (allowance.allStarsEarned) {
+      return `Tutte le stelle raccolte: ${formatMinutesLabel(settings.all)} di Switch pronta!`;
+    }
+    if (allowance.earnedMinutes > 0) {
+      return `Minuti guadagnati in settimana: ${formatMinutesLabel(allowance.earnedMinutes)} di Switch pronta!`;
+    }
+    return 'Nessun minuto extra guadagnato questa settimana con le stelle.';
+  }
+
+  if (allowance.missionComplete) {
+    return `${formatMinutesLabel(settings.sw)} di SWITCH sbloccata!`;
+  }
+  return `${formatMinutesLabel(settings.red)} di SWITCH (completa la missione per sbloccare ${formatMinutesLabel(settings.sw)})`;
+}
+
+/** Testo dinamico per la card riepilogativa delle stelle settimanali. */
+function getWeeklyStarsMessage(starsSummary, settings = DEFAULT_SETTINGS) {
+  const bonusLabel = formatMinutesLabel(settings.all);
+  if (starsSummary.allStarsEarned) {
+    return `Ho colorato tutte le stelle: domenica ${bonusLabel} di Switch!`;
+  }
+  return `Se le coloro tutte, domenica gioco ${bonusLabel}. Se ne manca anche solo una, domenica gioco comunque i minuti che ho guadagnato.`;
+}
+
+__exp.computeWeeklyStars = computeWeeklyStars;
+__exp.computeDailySwitchAllowance = computeDailySwitchAllowance;
+__exp.getSwitchCardText = getSwitchCardText;
+__exp.getWeeklyStarsMessage = getWeeklyStarsMessage;
+},
+"src/core/jolly.js": function(__exp, __req) {
+const { DEFAULT_SETTINGS } = __req("src/core/config.js");
+/**
+ * Gestione gettoni Jolly (Decisione D3):
+ * - Il consumo avviene SOLO dopo la finestra di grazia di 10 secondi.
+ * - Impedisce doppi consumi e superamento del limite giornaliero.
+ * - Consente correzione dall'Area Adulti.
+ */
+
+function getJollyStatus(dayState, settings = DEFAULT_SETTINGS) {
+  const total = Math.max(0, Math.floor(settings?.jn ?? DEFAULT_SETTINGS.jn));
+  const used = Math.max(0, Math.floor(dayState?.j ?? 0));
+  const remaining = Math.max(0, total - used);
+  return {
+    total,
+    used,
+    remaining,
+    canUse: remaining > 0,
+  };
+}
+
+/**
+ * Consuma 1 gettone Jolly per il giorno indicato, senza mai superare il massimo configurato.
+ */
+function commitJollyConsumption(weekState, dayIndex, settings = DEFAULT_SETTINGS) {
+  const day = weekState?.days?.[dayIndex];
+  if (!day) return { ok: false, used: 0 };
+  const status = getJollyStatus(day, settings);
+  if (!status.canUse) {
+    return { ok: false, used: status.used };
+  }
+  day.j = status.used + 1;
+  return { ok: true, used: day.j };
+}
+
+/**
+ * Correzione Area Adulti: restituisce 1 gettone Jolly consumato per errore (minimo 0).
+ */
+function restoreOneJolly(weekState, dayIndex) {
+  const day = weekState?.days?.[dayIndex];
+  if (!day) return { ok: false, used: 0 };
+  const current = Math.max(0, Math.floor(day.j || 0));
+  if (current === 0) return { ok: false, used: 0 };
+  day.j = current - 1;
+  return { ok: true, used: day.j };
+}
+
+__exp.getJollyStatus = getJollyStatus;
+__exp.commitJollyConsumption = commitJollyConsumption;
+__exp.restoreOneJolly = restoreOneJolly;
+},
+"src/core/timer.js": function(__exp, __req) {
+const { JOLLY_GRACE_SECONDS, STORAGE_KEYS } = __req("src/core/config.js");
+/**
+ * Motore Timer persistente basato su timestamp (risolve BUG-05, BUG-06, BUG-07, BUG-10).
+ *
+ * Stati possibili:
+ * - 'running': timer in corso, basato su endAt = timestamp assoluto ms.
+ * - 'paused': timer in pausa, memorizza pausedRemainingMs.
+ * - 'finished': timer scaduto, in attesa di conferma ("Fatto ✔" / "Chiudi").
+ *
+ * Garanzie:
+ * - Resiste a chiusura/riapertura e standby del dispositivo.
+ * - Impedisce doppio tap / avvii sovrapposti.
+ * - Per Switch: contabilizza esattamente i secondi fruiti (nessun doppio conteggio, nessun minuto gratis).
+ * - Per Jolly (D3): finestra di grazia di 10 s con annullamento; consumo effettivo solo dopo la finestra.
+ */
+
+function createTimerController({
+  storage,
+  clock = () => Date.now(),
+  platform,
+  onCommitSwitchSeconds = () => {},
+  onCommitJolly = () => {},
+  onMarkActivityDone = () => {},
+  onStateChange = () => {},
+}) {
+  let state = null;
+
+  function persist() {
+    if (!storage) return;
+    if (state) {
+      storage.writeJson(STORAGE_KEYS.ACTIVE_TIMER, state);
+    } else {
+      storage.remove(STORAGE_KEYS.ACTIVE_TIMER);
+    }
+  }
+
+  function getSnapshot(now = clock()) {
+    if (!state) return null;
+
+    let remainingMs = 0;
+    if (state.status === 'running') {
+      remainingMs = Math.max(0, state.endAt - now);
+    } else if (state.status === 'paused') {
+      remainingMs = Math.max(0, state.pausedRemainingMs || 0);
+    } else {
+      remainingMs = 0;
+    }
+
+    const remainingSeconds = Math.ceil(remainingMs / 1000);
+    const totalMs = state.totalSeconds * 1000;
+    const progressPct = totalMs > 0
+      ? Math.min(100, Math.max(0, ((totalMs - remainingMs) / totalMs) * 100))
+      : 100;
+
+    let graceRemainingSeconds = 0;
+    let canCancelGrace = false;
+    if (state.type === 'jolly' && !state.jollyCommitted && state.status !== 'finished') {
+      const graceMs = state.status === 'paused'
+        ? Math.max(0, state.pausedGraceRemainingMs || 0)
+        : Math.max(0, (state.graceEndAt || 0) - now);
+      graceRemainingSeconds = Math.ceil(graceMs / 1000);
+      canCancelGrace = graceMs > 0;
+    }
+
+    return {
+      ...state,
+      remainingMs,
+      remainingSeconds,
+      progressPct,
+      graceRemainingSeconds,
+      canCancelGrace,
+    };
+  }
+
+  function notify(now = clock()) {
+    onStateChange(getSnapshot(now));
+  }
+
+  function commitJollyIfDue(now) {
+    if (!state || state.type !== 'jolly' || state.jollyCommitted) return false;
+    if (state.status === 'running' && now >= state.graceEndAt) {
+      state.jollyCommitted = true;
+      persist();
+      onCommitJolly(state.weekKey, state.dayIndex);
+      return true;
+    }
+    return false;
+  }
+
+  function commitSwitchDelta(secondsToTotal) {
+    if (!state || state.type !== 'switch') return 0;
+    const clampedTotal = Math.min(state.totalSeconds, Math.max(0, Math.round(secondsToTotal)));
+    const delta = Math.max(0, clampedTotal - (state.countedSeconds || 0));
+    if (delta > 0) {
+      state.countedSeconds = (state.countedSeconds || 0) + delta;
+      persist();
+      onCommitSwitchSeconds(state.weekKey, state.dayIndex, delta);
+    }
+    return delta;
+  }
+
+  function evaluate(now = clock()) {
+    if (!state || state.status !== 'running') {
+      return getSnapshot(now);
+    }
+
+    let changed = false;
+
+    // 1. Verifica scadenza finestra di grazia Jolly (D3)
+    if (commitJollyIfDue(now)) {
+      changed = true;
+    }
+
+    const remainingMs = Math.max(0, state.endAt - now);
+    const remainingSeconds = Math.ceil(remainingMs / 1000);
+
+    // 2. Avviso intermedio (es. 5 minuti prima della fine Switch)
+    if (
+      state.warnAtSeconds > 0 &&
+      !state.warned &&
+      state.totalSeconds > state.warnAtSeconds &&
+      remainingSeconds <= state.warnAtSeconds &&
+      remainingSeconds > 0
+    ) {
+      state.warned = true;
+      changed = true;
+      persist();
+      platform?.beep?.(2);
+      platform?.vibrate?.();
+    }
+
+    // 3. Scadenza naturale del timer
+    if (remainingMs <= 0) {
+      state.status = 'finished';
+      if (state.type === 'jolly' && !state.jollyCommitted) {
+        state.jollyCommitted = true;
+        onCommitJolly(state.weekKey, state.dayIndex);
+      }
+      if (state.type === 'switch') {
+        commitSwitchDelta(state.totalSeconds);
+      }
+      persist();
+      platform?.releaseWakeLock?.();
+      platform?.beep?.(state.endBeeps || 4);
+      platform?.vibrate?.();
+      changed = true;
+    }
+
+    const snap = getSnapshot(now);
+    if (changed) notify(now);
+    return snap;
+  }
+
+  function start(options) {
+    const now = clock();
+
+    // Protezione contro doppio tap / avvii multipli sovrapposti
+    if (state && (state.status === 'running' || state.status === 'paused')) {
+      return { ok: false, reason: 'TIMER_ALREADY_ACTIVE', snapshot: getSnapshot(now) };
+    }
+
+    const totalSeconds = Math.floor(Number(options?.totalSeconds));
+    if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) {
+      return { ok: false, reason: 'INVALID_DURATION' };
+    }
+
+    const type = options.type || 'activity';
+    const graceSeconds =
+      type === 'jolly'
+        ? Math.min(options.graceSeconds ?? JOLLY_GRACE_SECONDS, totalSeconds)
+        : 0;
+
+    state = {
+      id: `t_${now}`,
+      type,
+      weekKey: options.weekKey,
+      dayIndex: options.dayIndex,
+      activityId: options.activityId || null,
+      label: options.label || 'Timer',
+      totalSeconds,
+      warnAtSeconds: Number(options.warnAtSeconds) || 0,
+      warnMessage: options.warnMessage || '',
+      endMessage: options.endMessage || 'Tempo finito!',
+      endBeeps: Number(options.endBeeps) || 4,
+      status: 'running',
+      startedAt: now,
+      endAt: now + totalSeconds * 1000,
+      pausedRemainingMs: null,
+      pausedGraceRemainingMs: null,
+      warned: false,
+      countedSeconds: 0,
+      graceSeconds,
+      graceEndAt: type === 'jolly' ? now + graceSeconds * 1000 : null,
+      jollyCommitted: false,
+    };
+
+    persist();
+    platform?.unlockAudio?.();
+    platform?.acquireWakeLock?.();
+    notify(now);
+    return { ok: true, snapshot: getSnapshot(now) };
+  }
+
+  function pause() {
+    const now = clock();
+    if (!state || state.status !== 'running') {
+      return { ok: false, reason: 'NOT_RUNNING' };
+    }
+    evaluate(now);
+    if (!state || state.status !== 'running') {
+      return { ok: false, reason: 'ALREADY_FINISHED' };
+    }
+
+    state.pausedRemainingMs = Math.max(0, state.endAt - now);
+    if (state.type === 'jolly' && !state.jollyCommitted && state.graceEndAt != null) {
+      state.pausedGraceRemainingMs = Math.max(0, state.graceEndAt - now);
+    }
+    state.status = 'paused';
+    state.endAt = null;
+    persist();
+    platform?.releaseWakeLock?.();
+    notify(now);
+    return { ok: true, snapshot: getSnapshot(now) };
+  }
+
+  function resume() {
+    const now = clock();
+    if (!state || state.status !== 'paused') {
+      return { ok: false, reason: 'NOT_PAUSED' };
+    }
+
+    state.endAt = now + Math.max(0, state.pausedRemainingMs || 0);
+    if (state.type === 'jolly' && !state.jollyCommitted && state.pausedGraceRemainingMs != null) {
+      state.graceEndAt = now + Math.max(0, state.pausedGraceRemainingMs);
+    }
+    state.pausedRemainingMs = null;
+    state.pausedGraceRemainingMs = null;
+    state.status = 'running';
+    persist();
+    platform?.acquireWakeLock?.();
+    notify(now);
+    return { ok: true, snapshot: getSnapshot(now) };
+  }
+
+  /**
+   * Annulla un Jolly entro la finestra di grazia di 10 s (Decisione D3) senza consumare gettoni.
+   */
+  function cancelJollyGrace() {
+    const now = clock();
+    if (!state || state.type !== 'jolly') {
+      return { ok: false, reason: 'NOT_JOLLY' };
+    }
+    if (state.status === 'running') {
+      evaluate(now);
+    }
+    if (!state || state.jollyCommitted || state.status === 'finished') {
+      return { ok: false, reason: 'GRACE_EXPIRED', snapshot: getSnapshot(now) };
+    }
+
+    state = null;
+    persist();
+    platform?.releaseWakeLock?.();
+    notify(now);
+    return { ok: true, cancelled: true };
+  }
+
+  /**
+   * Arresto confermato della sessione attiva.
+   * Per la Switch scala i secondi effettivamente trascorsi così da non regalare minuti.
+   */
+  function stop() {
+    const now = clock();
+    if (!state) return { ok: false, reason: 'NO_TIMER' };
+
+    if (state.status === 'running') {
+      evaluate(now);
+    }
+
+    let committedSwitchSeconds = 0;
+    if (state && state.type === 'switch' && state.status !== 'finished') {
+      const remainingMs =
+        state.status === 'paused'
+          ? Math.max(0, state.pausedRemainingMs || 0)
+          : Math.max(0, (state.endAt || now) - now);
+      const elapsedSeconds = Math.min(
+        state.totalSeconds,
+        Math.max(0, Math.round((state.totalSeconds * 1000 - remainingMs) / 1000))
+      );
+      committedSwitchSeconds = commitSwitchDelta(elapsedSeconds);
+    }
+
+    state = null;
+    persist();
+    platform?.releaseWakeLock?.();
+    notify(now);
+    return { ok: true, committedSwitchSeconds };
+  }
+
+  /**
+   * Chiude un timer completato; se markDone=true marca l'attività come completata.
+   */
+  function completeAndClose(markDone = true) {
+    const now = clock();
+    if (!state) return { ok: false, reason: 'NO_TIMER' };
+
+    if (state.status === 'running') {
+      evaluate(now);
+    }
+
+    const finishedState = state;
+    state = null;
+    persist();
+    platform?.releaseWakeLock?.();
+
+    if (markDone && finishedState.activityId) {
+      onMarkActivityDone(finishedState.weekKey, finishedState.dayIndex, finishedState.activityId);
+    }
+
+    notify(now);
+    return { ok: true };
+  }
+
+  /**
+   * Ricostruisce lo stato del timer alla riapertura dell'applicazione.
+   */
+  function restore() {
+    const now = clock();
+    if (!storage) return null;
+    const res = storage.readJson(STORAGE_KEYS.ACTIVE_TIMER);
+    if (!res.ok || res.missing || !res.data) {
+      state = null;
+      return null;
+    }
+
+    const saved = res.data;
+    if (!saved || typeof saved !== 'object' || !saved.totalSeconds || saved.totalSeconds <= 0) {
+      storage.remove(STORAGE_KEYS.ACTIVE_TIMER);
+      state = null;
+      return null;
+    }
+
+    state = saved;
+    const snap = evaluate(now);
+    if (state && state.status === 'running') {
+      platform?.acquireWakeLock?.();
+    }
+    notify(now);
+    return snap;
+  }
+
+  /**
+   * Gestisce ritorno in primo piano / risveglio dallo standby (visibilitychange / pageshow).
+   */
+  function handleVisibilityChange(isVisible) {
+    if (!isVisible || !state) return getSnapshot();
+    const now = clock();
+    const snap = evaluate(now);
+    if (state && state.status === 'running') {
+      platform?.acquireWakeLock?.();
+    }
+    notify(now);
+    return snap;
+  }
+
+  return {
+    start,
+    evaluate,
+    pause,
+    resume,
+    cancelJollyGrace,
+    stop,
+    completeAndClose,
+    restore,
+    handleVisibilityChange,
+    getSnapshot,
+    isActive: () => Boolean(state),
+  };
+}
+
+__exp.createTimerController = createTimerController;
+},
+"src/data/storage.js": function(__exp, __req) {
+const { STORAGE_KEYS } = __req("src/core/config.js");
+/**
+ * Wrapper resiliente sopra localStorage (o Storage iniettabile per i test).
+ * Non sopprime silenziosamente gli errori: restituisce sempre { ok, data?, errorCode?, error? }.
+ */
+
+const STORAGE_ERRORS = Object.freeze({
+  UNAVAILABLE: 'STORAGE_UNAVAILABLE',
+  QUOTA_EXCEEDED: 'QUOTA_EXCEEDED',
+  CORRUPTED_JSON: 'CORRUPTED_JSON',
+  WRITE_FAILED: 'WRITE_FAILED',
+  READ_FAILED: 'READ_FAILED',
+});
+
+function isQuotaError(err) {
+  if (!err) return false;
+  return (
+    err.name === 'QuotaExceededError' ||
+    err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    err.code === 22 ||
+    err.code === 1014
+  );
+}
+
+/**
+ * Crea un adattatore storage.
+ * @param {Storage | null} backend - default: globalThis.localStorage
+ */
+function createStorage(backend = null) {
+  const getBackend = () => {
+    if (backend) return backend;
+    try {
+      return globalThis.localStorage ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  function isAvailable() {
+    const b = getBackend();
+    if (!b) return false;
+    try {
+      const probe = '__yago_probe__';
+      b.setItem(probe, '1');
+      b.removeItem(probe);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getRaw(key) {
+    const b = getBackend();
+    if (!b) return { ok: false, errorCode: STORAGE_ERRORS.UNAVAILABLE };
+    try {
+      return { ok: true, data: b.getItem(key) };
+    } catch (error) {
+      return { ok: false, errorCode: STORAGE_ERRORS.READ_FAILED, error };
+    }
+  }
+
+  function readJson(key) {
+    const rawRes = getRaw(key);
+    if (!rawRes.ok) return rawRes;
+    if (rawRes.data === null || rawRes.data === undefined) {
+      return { ok: true, data: null, missing: true };
+    }
+    try {
+      return { ok: true, data: JSON.parse(rawRes.data), missing: false };
+    } catch (error) {
+      return {
+        ok: false,
+        errorCode: STORAGE_ERRORS.CORRUPTED_JSON,
+        raw: rawRes.data,
+        error,
+      };
+    }
+  }
+
+  function writeJson(key, value) {
+    const b = getBackend();
+    if (!b) return { ok: false, errorCode: STORAGE_ERRORS.UNAVAILABLE };
+    try {
+      b.setItem(key, JSON.stringify(value));
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        errorCode: isQuotaError(error)
+          ? STORAGE_ERRORS.QUOTA_EXCEEDED
+          : STORAGE_ERRORS.WRITE_FAILED,
+        error,
+      };
+    }
+  }
+
+  function remove(key) {
+    const b = getBackend();
+    if (!b) return { ok: false, errorCode: STORAGE_ERRORS.UNAVAILABLE };
+    try {
+      b.removeItem(key);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, errorCode: STORAGE_ERRORS.WRITE_FAILED, error };
+    }
+  }
+
+  function listKeys() {
+    const b = getBackend();
+    if (!b) return { ok: false, errorCode: STORAGE_ERRORS.UNAVAILABLE, data: [] };
+    try {
+      const keys = [];
+      for (let i = 0; i < b.length; i++) {
+        const k = b.key(i);
+        if (typeof k === 'string') keys.push(k);
+      }
+      return { ok: true, data: keys };
+    } catch (error) {
+      return { ok: false, errorCode: STORAGE_ERRORS.READ_FAILED, data: [], error };
+    }
+  }
+
+  function weekStorageKey(weekKey) {
+    return `${STORAGE_KEYS.WEEK_PREFIX}${weekKey}`;
+  }
+
+  return {
+    isAvailable,
+    getRaw,
+    readJson,
+    writeJson,
+    remove,
+    listKeys,
+    weekStorageKey,
+  };
+}
+
+/**
+ * Storage in memoria per test automatici e simulazione di errori (quota, corruzione, ecc.).
+ */
+function createMemoryStorage(initialEntries = {}, hooks = {}) {
+  const map = new Map(Object.entries(initialEntries));
+  return {
+    get length() {
+      return map.size;
+    },
+    key(index) {
+      return Array.from(map.keys())[index] ?? null;
+    },
+    getItem(k) {
+      if (hooks.onGetItem) hooks.onGetItem(k);
+      return map.has(k) ? map.get(k) : null;
+    },
+    setItem(k, v) {
+      if (hooks.onSetItem) hooks.onSetItem(k, v);
+      map.set(String(k), String(v));
+    },
+    removeItem(k) {
+      if (hooks.onRemoveItem) hooks.onRemoveItem(k);
+      map.delete(k);
+    },
+    clear() {
+      map.clear();
+    },
+    _dump() {
+      return Object.fromEntries(map.entries());
+    },
+  };
+}
+
+__exp.createStorage = createStorage;
+__exp.createMemoryStorage = createMemoryStorage;
+__exp.STORAGE_ERRORS = STORAGE_ERRORS;
+},
+"src/data/migration.js": function(__exp, __req) {
+const { DEFAULT_SETTINGS, SCHEMA_VERSION, STAR_POINTS, STORAGE_KEYS } = __req("src/core/config.js");
+const { createPinRecord } = __req("src/core/auth.js");
+const { createBlankDay, isValidPinFormat, isValidWeekState, sanitizeSettings } = __req("src/core/validation.js");
+/**
+ * Migrazione versionata, idempotente e NON distruttiva dai dati del prototipo v1
+ * ('ys' e 'ywYYYY-M-D') allo schema v2 ('yago_meta', 'yago_settings', 'yago_week_YYYY-MM-DD').
+ *
+ * Regole di sicurezza:
+ * - Le chiavi originali ('ys', 'yw...') NON vengono mai modificate né eliminate.
+ * - Se un dato legacy è corrotto o non migrabile con certezza, viene conservato intatto
+ *   e viene registrato un avviso esplicito in yago_meta.migrationWarnings.
+ * - La migrazione viene eseguita una sola volta (idempotenza garantita da schemaVersion).
+ */
+
+const LEGACY_WEEK_RE = /^yw(\d{4})-(\d{1,2})-(\d{1,2})$/;
+
+function normalizeLegacyWeekKey(legacyKey) {
+  const m = LEGACY_WEEK_RE.exec(legacyKey);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+  // Verifica che la data esista davvero nel calendario
+  const dt = new Date(year, month - 1, day);
+  if (
+    dt.getFullYear() !== year ||
+    dt.getMonth() !== month - 1 ||
+    dt.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function migrateLegacyDay(rawDay, dayIndex, warnings, legacyKey) {
+  const out = createBlankDay();
+  if (!rawDay || typeof rawDay !== 'object') {
+    warnings.push(`${legacyKey}: giorno ${dayIndex} mancante o non valido, inizializzato vuoto.`);
+    return out;
+  }
+
+  // Attività completate (dn)
+  if (rawDay.dn && typeof rawDay.dn === 'object' && !Array.isArray(rawDay.dn)) {
+    for (const [actId, done] of Object.entries(rawDay.dn)) {
+      if (typeof done === 'boolean') {
+        out.dn[actId] = done;
+      } else if (done) {
+        out.dn[actId] = true;
+      }
+    }
+  }
+
+  // Jolly usati (j)
+  if (typeof rawDay.j === 'number' && Number.isFinite(rawDay.j) && rawDay.j >= 0) {
+    out.j = Math.floor(rawDay.j);
+  } else if (rawDay.j !== undefined && rawDay.j !== 0) {
+    warnings.push(`${legacyKey}: valore Jolly non valido al giorno ${dayIndex} (${String(rawDay.j)}), impostato a 0.`);
+  }
+
+  // Stelle serali (s)
+  if (Array.isArray(rawDay.s)) {
+    out.s = STAR_POINTS.map((_, idx) => (rawDay.s[idx] ? 1 : 0));
+  } else if (rawDay.s !== undefined) {
+    warnings.push(`${legacyKey}: array stelle non valido al giorno ${dayIndex}, impostato a [0,0,0,0].`);
+  }
+
+  return out;
+}
+
+/**
+ * Esegue la migrazione da v1 a v2 se non già effettuata.
+ * @param {ReturnType<import('./storage.js').createStorage>} storage
+ * @param {() => number} nowFn
+ */
+function runMigrationIfNeeded(storage, nowFn = () => Date.now()) {
+  const metaRes = storage.readJson(STORAGE_KEYS.META);
+  if (!metaRes.ok) {
+    return {
+      ok: false,
+      migrated: false,
+      errorCode: metaRes.errorCode,
+      warnings: ['Impossibile leggere i metadati dello schema dati.'],
+      migratedWeeks: [],
+    };
+  }
+
+  // Idempotenza: se schemaVersion >= SCHEMA_VERSION non riesegue la migrazione
+  if (metaRes.data && metaRes.data.schemaVersion >= SCHEMA_VERSION) {
+    return {
+      ok: true,
+      migrated: false,
+      alreadyUpToDate: true,
+      warnings: Array.isArray(metaRes.data.migrationWarnings) ? metaRes.data.migrationWarnings : [],
+      migratedWeeks: [],
+    };
+  }
+
+  const keysRes = storage.listKeys();
+  if (!keysRes.ok) {
+    return {
+      ok: false,
+      migrated: false,
+      errorCode: keysRes.errorCode,
+      warnings: ['Impossibile elencare le chiavi dello storage.'],
+      migratedWeeks: [],
+    };
+  }
+
+  const allKeys = keysRes.data;
+  const hasLegacySettings = allKeys.includes(STORAGE_KEYS.LEGACY_SETTINGS);
+  const legacyWeekKeys = allKeys.filter((k) => LEGACY_WEEK_RE.test(k));
+  const hasLegacyData = hasLegacySettings || legacyWeekKeys.length > 0;
+
+  const warnings = [];
+  const migratedWeeks = [];
+  const skippedKeys = [];
+
+  // 1. Migrazione impostazioni ('ys' -> 'yago_settings')
+  const existingV2Settings = storage.readJson(STORAGE_KEYS.SETTINGS);
+  if (existingV2Settings.ok && existingV2Settings.missing) {
+    let settingsToSave = { ...DEFAULT_SETTINGS };
+
+    if (hasLegacySettings) {
+      const legacySettingsRes = storage.readJson(STORAGE_KEYS.LEGACY_SETTINGS);
+      if (!legacySettingsRes.ok) {
+        warnings.push(
+          `Chiave legacy "${STORAGE_KEYS.LEGACY_SETTINGS}" corrotta: conservata intatta, usate impostazioni predefinite.`
+        );
+        skippedKeys.push(STORAGE_KEYS.LEGACY_SETTINGS);
+      } else if (legacySettingsRes.data && typeof legacySettingsRes.data === 'object') {
+        const sanitized = sanitizeSettings(legacySettingsRes.data);
+        settingsToSave = { ...sanitized.settings };
+        warnings.push(...sanitized.warnings);
+
+        // Migrazione PIN legacy (se valido 4 cifre) in hash con salt
+        const rawPin = legacySettingsRes.data.pin;
+        if (typeof rawPin === 'string' && rawPin.length > 0) {
+          if (isValidPinFormat(rawPin)) {
+            Object.assign(settingsToSave, createPinRecord(rawPin));
+          } else {
+            warnings.push('PIN legacy in formato non valido: non migrato.');
+          }
+        }
+      }
+    }
+
+    const saveSetRes = storage.writeJson(STORAGE_KEYS.SETTINGS, settingsToSave);
+    if (!saveSetRes.ok) {
+      return {
+        ok: false,
+        migrated: false,
+        errorCode: saveSetRes.errorCode,
+        warnings: [...warnings, 'Impossibile salvare le impostazioni migrate.'],
+        migratedWeeks,
+      };
+    }
+  }
+
+  // 2. Migrazione settimane ('ywYYYY-M-D' -> 'yago_week_YYYY-MM-DD')
+  for (const legacyKey of legacyWeekKeys) {
+    const normalizedWeekKey = normalizeLegacyWeekKey(legacyKey);
+    if (!normalizedWeekKey) {
+      warnings.push(`Chiave settimana legacy "${legacyKey}" con data non valida: conservata intatta e non migrata.`);
+      skippedKeys.push(legacyKey);
+      continue;
+    }
+
+    const targetKey = storage.weekStorageKey(normalizedWeekKey);
+    const existingTarget = storage.readJson(targetKey);
+    if (existingTarget.ok && !existingTarget.missing) {
+      // Non sovrascrive dati v2 già presenti
+      continue;
+    }
+
+    const legacyWeekRes = storage.readJson(legacyKey);
+    if (!legacyWeekRes.ok) {
+      warnings.push(`Chiave settimana legacy "${legacyKey}" corrotta: conservata intatta e non migrata.`);
+      skippedKeys.push(legacyKey);
+      continue;
+    }
+
+    const rawWeek = legacyWeekRes.data;
+    if (!rawWeek || typeof rawWeek !== 'object' || !Array.isArray(rawWeek.d) || rawWeek.d.length !== 7) {
+      warnings.push(`Chiave settimana legacy "${legacyKey}" con struttura inattesa: conservata intatta e non migrata.`);
+      skippedKeys.push(legacyKey);
+      continue;
+    }
+
+    const migratedWeek = {
+      weekKey: normalizedWeekKey,
+      days: rawWeek.d.map((rawDay, idx) => migrateLegacyDay(rawDay, idx, warnings, legacyKey)),
+    };
+
+    if (!isValidWeekState(migratedWeek)) {
+      warnings.push(`Migrazione incoerente per "${legacyKey}": chiave sorgente conservata intatta.`);
+      skippedKeys.push(legacyKey);
+      continue;
+    }
+
+    const saveWeekRes = storage.writeJson(targetKey, migratedWeek);
+    if (!saveWeekRes.ok) {
+      return {
+        ok: false,
+        migrated: false,
+        errorCode: saveWeekRes.errorCode,
+        warnings: [...warnings, `Impossibile salvare la settimana migrata ${normalizedWeekKey}.`],
+        migratedWeeks,
+      };
+    }
+
+    migratedWeeks.push(normalizedWeekKey);
+  }
+
+  // 3. Salva metadati v2 (segna migrazione completata)
+  const nowIso = new Date(nowFn()).toISOString();
+  const meta = {
+    schemaVersion: SCHEMA_VERSION,
+    migratedFromLegacy: hasLegacyData,
+    migratedAt: nowIso,
+    lastUpdatedAt: nowIso,
+    migratedWeeks,
+    skippedLegacyKeys: skippedKeys,
+    migrationWarnings: warnings,
+  };
+
+  const saveMetaRes = storage.writeJson(STORAGE_KEYS.META, meta);
+  if (!saveMetaRes.ok) {
+    return {
+      ok: false,
+      migrated: false,
+      errorCode: saveMetaRes.errorCode,
+      warnings: [...warnings, 'Impossibile salvare i metadati di migrazione.'],
+      migratedWeeks,
+    };
+  }
+
+  return {
+    ok: true,
+    migrated: hasLegacyData,
+    alreadyUpToDate: false,
+    warnings,
+    migratedWeeks,
+    skippedKeys,
+  };
+}
+
+__exp.normalizeLegacyWeekKey = normalizeLegacyWeekKey;
+__exp.runMigrationIfNeeded = runMigrationIfNeeded;
+},
+"src/core/auth.js": function(__exp, __req) {
+const { isValidPinFormat } = __req("src/core/validation.js");
+/**
+ * Gestione PIN Area Adulti.
+ *
+ * Nota trasparente sui limiti: in un'applicazione locale offline, il PIN è una
+ * protezione pratica contro accessi o modifiche accidentali, non una garanzia
+ * crittografica contro chi ha accesso diretto ai file o agli strumenti sviluppatore.
+ *
+ * Usa SHA-256 sincrono puro JS con salt, così funziona in modo identico in Node.js,
+ * HTTPS, Android WebView e apertura locale file:// senza dipendenze esterne.
+ */
+
+const K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+function rotr(x, n) {
+  return (x >>> n) | (x << (32 - n));
+}
+
+function sha256Hex(message) {
+  const bytes = new TextEncoder().encode(String(message));
+  const bitLen = bytes.length * 8;
+  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+  const padded = new Uint8Array(paddedLen);
+  padded.set(bytes);
+  padded[bytes.length] = 0x80;
+
+  const view = new DataView(padded.buffer);
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  let h0 = 0x6a09e667;
+  let h1 = 0xbb67ae85;
+  let h2 = 0x3c6ef372;
+  let h3 = 0xa54ff53a;
+  let h4 = 0x510e527f;
+  let h5 = 0x9b05688c;
+  let h6 = 0x1f83d9ab;
+  let h7 = 0x5be0cd19;
+
+  const w = new Uint32Array(64);
+
+  for (let offset = 0; offset < paddedLen; offset += 64) {
+    for (let i = 0; i < 16; i++) {
+      w[i] = view.getUint32(offset + i * 4, false);
+    }
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) >>> 0;
+
+      h = g;
+      g = f;
+      f = e;
+      e = (d + temp1) >>> 0;
+      d = c;
+      c = b;
+      b = a;
+      a = (temp1 + temp2) >>> 0;
+    }
+
+    h0 = (h0 + a) >>> 0;
+    h1 = (h1 + b) >>> 0;
+    h2 = (h2 + c) >>> 0;
+    h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0;
+    h5 = (h5 + f) >>> 0;
+    h6 = (h6 + g) >>> 0;
+    h7 = (h7 + h) >>> 0;
+  }
+
+  return [h0, h1, h2, h3, h4, h5, h6, h7]
+    .map((n) => n.toString(16).padStart(8, '0'))
+    .join('');
+}
+
+function generateSalt() {
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    const arr = new Uint8Array(12);
+    globalThis.crypto.getRandomValues(arr);
+    return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return `${Date.now().toString(16)}_${Math.random().toString(16).slice(2, 14)}`;
+}
+
+function createPinRecord(pin, salt = generateSalt()) {
+  if (!isValidPinFormat(pin)) {
+    throw new Error('PIN non valido: servono esattamente 4 cifre.');
+  }
+  return {
+    pinSalt: salt,
+    pinHash: sha256Hex(`yago:${salt}:${pin}`),
+  };
+}
+
+function hasPinConfigured(settings) {
+  return Boolean(
+    settings &&
+    typeof settings.pinHash === 'string' &&
+    settings.pinHash.length === 64 &&
+    typeof settings.pinSalt === 'string' &&
+    settings.pinSalt.length > 0
+  );
+}
+
+function verifyPin(inputPin, settings) {
+  if (!isValidPinFormat(inputPin) || !hasPinConfigured(settings)) {
+    return false;
+  }
+  const candidate = sha256Hex(`yago:${settings.pinSalt}:${inputPin}`);
+  return candidate === settings.pinHash;
+}
+
+/**
+ * Valida la creazione di un nuovo PIN con conferma.
+ * Non modifica le impostazioni finché non è tutto valido.
+ */
+function prepareNewPin(pin, confirmPin) {
+  if (!isValidPinFormat(pin)) {
+    return { ok: false, error: 'Servono esattamente 4 numeri.' };
+  }
+  if (pin !== confirmPin) {
+    return { ok: false, error: 'I due PIN non coincidono.' };
+  }
+  return { ok: true, record: createPinRecord(pin) };
+}
+
+/**
+ * Valida il cambio PIN in sicurezza (risolve BUG-08):
+ * il vecchio PIN non viene mai cancellato prima che il nuovo sia confermato.
+ */
+function preparePinChange(currentSettings, newPin, confirmPin) {
+  const prepared = prepareNewPin(newPin, confirmPin);
+  if (!prepared.ok) {
+    return { ok: false, error: prepared.error, settings: currentSettings };
+  }
+  return {
+    ok: true,
+    settings: {
+      ...currentSettings,
+      pinSalt: prepared.record.pinSalt,
+      pinHash: prepared.record.pinHash,
+    },
+  };
+}
+
+__exp.sha256Hex = sha256Hex;
+__exp.generateSalt = generateSalt;
+__exp.createPinRecord = createPinRecord;
+__exp.hasPinConfigured = hasPinConfigured;
+__exp.verifyPin = verifyPin;
+__exp.prepareNewPin = prepareNewPin;
+__exp.preparePinChange = preparePinChange;
+},
+"src/platform/platform.js": function(__exp, __req) {
+/**
+ * Adapter di piattaforma: Wake Lock, Web Audio, Vibrazione e hook opzionale Android WebView.
+ *
+ * Risolve BUG-06: memorizza sempre il WakeLockSentinel, lo rilascia a fine/pausa/stop
+ * e consente la riacquisizione quando l'app torna visibile (visibilitychange).
+ *
+ * Nota trasparente: in un browser mobile standard, il timer in background con schermo
+ * spento può essere sospeso dal sistema operativo; il bridge opzionale window.YagoNative
+ * predispone l'integrazione con la futura app Android.
+ */
+
+function createBrowserPlatform() {
+  let wakeLockSentinel = null;
+  let audioCtx = null;
+
+  async function acquireWakeLock() {
+    if (typeof globalThis.YagoNative?.setKeepScreenOn === 'function') {
+      try {
+        globalThis.YagoNative.setKeepScreenOn(true);
+        return true;
+      } catch {
+        // fallback Web API
+      }
+    }
+
+    if (wakeLockSentinel && !wakeLockSentinel.released) {
+      return true;
+    }
+
+    try {
+      const wl = globalThis.navigator?.wakeLock;
+      if (!wl || typeof wl.request !== 'function') return false;
+      const sentinel = await wl.request('screen');
+      wakeLockSentinel = sentinel;
+      if (typeof sentinel.addEventListener === 'function') {
+        sentinel.addEventListener('release', () => {
+          if (wakeLockSentinel === sentinel) {
+            wakeLockSentinel = null;
+          }
+        });
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function releaseWakeLock() {
+    if (typeof globalThis.YagoNative?.setKeepScreenOn === 'function') {
+      try {
+        globalThis.YagoNative.setKeepScreenOn(false);
+      } catch {
+        // ignore
+      }
+    }
+
+    const sentinel = wakeLockSentinel;
+    wakeLockSentinel = null;
+    if (sentinel && !sentinel.released && typeof sentinel.release === 'function') {
+      try {
+        await sentinel.release();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  function unlockAudio() {
+    try {
+      const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function beep(count = 4) {
+    try {
+      const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      for (let i = 0; i < count; i++) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.value = 0.3;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.4);
+        osc.stop(audioCtx.currentTime + i * 0.4 + 0.25);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function vibrate(pattern = [300, 150, 300]) {
+    try {
+      if (typeof globalThis.navigator?.vibrate === 'function') {
+        globalThis.navigator.vibrate(pattern);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function hasActiveWakeLock() {
+    return Boolean(wakeLockSentinel && !wakeLockSentinel.released);
+  }
+
+  return {
+    acquireWakeLock,
+    releaseWakeLock,
+    unlockAudio,
+    beep,
+    vibrate,
+    hasActiveWakeLock,
+  };
+}
+
+/** Platform fittizia per test automatici deterministici. */
+function createFakePlatform() {
+  const events = [];
+  let wakeLockActive = false;
+
+  return {
+    events,
+    get wakeLockActive() {
+      return wakeLockActive;
+    },
+    acquireWakeLock() {
+      wakeLockActive = true;
+      events.push({ type: 'wakeLock:acquire' });
+      return Promise.resolve(true);
+    },
+    releaseWakeLock() {
+      wakeLockActive = false;
+      events.push({ type: 'wakeLock:release' });
+      return Promise.resolve();
+    },
+    unlockAudio() {
+      events.push({ type: 'audio:unlock' });
+    },
+    beep(count) {
+      events.push({ type: 'beep', count });
+    },
+    vibrate(pattern) {
+      events.push({ type: 'vibrate', pattern });
+    },
+    hasActiveWakeLock() {
+      return wakeLockActive;
+    },
+  };
+}
+
+__exp.createBrowserPlatform = createBrowserPlatform;
+__exp.createFakePlatform = createFakePlatform;
+},
+"src/ui/mainView.js": function(__exp, __req) {
+const { COLORS, DAY_COLORS, DAYS, STAR_LABELS, STAR_POINTS, getDayHeader } = __req("src/core/config.js");
+const { getDayPlan } = __req("src/core/missions.js");
+const { getSwitchCardText, getWeeklyStarsMessage } = __req("src/core/rewards.js");
+const { formatDurationCompact, getDailySwitchBalance } = __req("src/core/minutes.js");
+const { getJollyStatus } = __req("src/core/jolly.js");
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function renderTitle(h1El) {
+  const palette = ['#FF6B6B', '#FF9F45', '#F5B700', '#4CBB6E', '#4D96FF', '#9B5DE5'];
+  h1El.innerHTML = [...'LA MIA MISSIONE']
+    .map((ch, i) => `<span style="color:${palette[i % palette.length]}">${ch}</span>`)
+    .join('');
+}
+
+function renderTabs(tabsEl, currentDayIndex) {
+  tabsEl.innerHTML = DAYS.map((name, i) => {
+    const color = i === 1 || i === 2 ? COLORS.DARK : COLORS.WHITE;
+    const active = i === currentDayIndex ? ' on' : '';
+    return `<button type="button" class="tb${active}" style="background:${DAY_COLORS[i]};color:${color}" data-action="select-day" data-day="${i}" aria-pressed="${i === currentDayIndex}">${name}</button>`;
+  }).join('');
+}
+
+function renderMainView(mainEl, {
+  weekState,
+  currentDayIndex,
+  settings,
+  storageWarning,
+}) {
+  const dayState = weekState.days[currentDayIndex];
+  const plan = getDayPlan(currentDayIndex);
+  const balance = getDailySwitchBalance(currentDayIndex, weekState, settings);
+  const jolly = getJollyStatus(dayState, settings);
+  const stars = balance.starsSummary;
+
+  let html = '';
+
+  if (storageWarning) {
+    html += `<div class="banner" role="alert">${escapeHtml(storageWarning)}</div>`;
+  }
+
+  html += `<div class="hd">${escapeHtml(getDayHeader(currentDayIndex, settings))}</div>`;
+
+  for (const act of plan) {
+    let actionHtml = '';
+    let description = act.x;
+
+    if (act.tm) {
+      actionHtml = `<button type="button" class="go" data-action="start-activity-timer" data-id="${act.id}">▶ Timer ${act.tm / 60} min</button>`;
+    }
+
+    if (act.sw) {
+      description = getSwitchCardText(currentDayIndex, balance, settings);
+      const btnLabel = balance.canStart
+        ? `▶ Switch (${formatDurationCompact(balance.remainingSeconds)} rimasti)`
+        : balance.exhausted
+          ? '✔ Tempo Switch terminato oggi'
+          : 'Switch 0 min';
+
+      const balanceDetails =
+        balance.earnedMinutes > 0
+          ? `Guadagnati: ${balance.earnedMinutes} min · Usati: ${formatDurationCompact(balance.usedSeconds)} · Rimasti: ${formatDurationCompact(balance.remainingSeconds)}`
+          : 'Nessun minuto disponibile per oggi';
+
+      actionHtml = `
+        <button type="button" class="go sw" ${balance.canStart ? '' : 'disabled'} data-action="start-switch">${escapeHtml(btnLabel)}</button>
+        <div class="sm">${escapeHtml(balanceDetails)}</div>
+      `;
+    }
+
+    const checked = Boolean(dayState.dn[act.id]);
+    html += `
+      <div class="row" style="background:${act.p}">
+        <div class="rt">
+          <b class="pill" style="background:${act.c};color:${act.tc}">${escapeHtml(act.l)}</b>
+          <span class="tx">${escapeHtml(description)}</span>
+          ${actionHtml}
+        </div>
+        <button type="button" class="ck${checked ? ' on' : ''}" style="--c:${act.c}" data-action="toggle-activity" data-id="${act.id}" aria-label="${escapeHtml(act.l)}" aria-pressed="${checked}">✓</button>
+      </div>
+    `;
+  }
+
+  // Card Jolly
+  const dots = Array.from({ length: jolly.total }, (_, i) =>
+    `<i class="${i < jolly.remaining ? '' : 'u'}"></i>`
+  ).join('');
+
+  html += `
+    <div class="card" style="border-color:#9B5DE5;background:#F3EBFF">
+      <b class="ct" style="color:#7B3FC4">Il gettone Jolly</b>
+      Se mi sento stanco o arrabbiato dico "Jolly!"
+      <div class="tk" aria-label="Jolly rimasti: ${jolly.remaining} su ${jolly.total}">${dots}</div>
+      <button type="button" class="go jl" ${jolly.canUse ? '' : 'disabled'} data-action="start-jolly">Uso un Jolly (${settings.jp} min)</button>
+    </div>
+  `;
+
+  // Bonus della sera (solo Lun–Ven)
+  if (currentDayIndex < 5) {
+    const starRows = STAR_LABELS.map((label, j) => {
+      const on = Boolean(dayState.s[j]);
+      return `
+        <div class="sr">
+          <button type="button" class="star${on ? ' on' : ''}" data-action="toggle-star" data-star="${j}" aria-label="${escapeHtml(label)}" aria-pressed="${on}">★</button>
+          <span>${escapeHtml(label)}</span>
+          <b class="pt">+${STAR_POINTS[j]}</b>
+        </div>
+      `;
+    }).join('');
+
+    html += `
+      <div class="card" style="border-color:#F5B700;background:#FFF8DC">
+        <b class="ct" style="color:#C2410C">Bonus della sera: tocca la stella se hai vinto!</b>
+        ${starRows}
+      </div>
+    `;
+  }
+
+  // Riepilogo stelle della settimana
+  html += `
+    <div class="card" style="border-color:#4CBB6E;background:#E7F8EC">
+      <b class="ct" style="color:#1E7B45">Le mie stelle della settimana</b>
+      <div class="big">${stars.stars} / ${stars.maxStars} stelle: ${stars.extraMinutes} / ${stars.maxExtraMinutes} minuti extra</div>
+      ${escapeHtml(getWeeklyStarsMessage(stars, settings))}
+    </div>
+  `;
+
+  mainEl.innerHTML = html;
+}
+
+__exp.renderTitle = renderTitle;
+__exp.renderTabs = renderTabs;
+__exp.renderMainView = renderMainView;
+},
+"src/ui/timerView.js": function(__exp, __req) {
+/**
+ * Vista modale del Timer (countdown, barra progresso, pausa/ripresa,
+ * finestra di grazia 10s per Jolly con Annulla, Stop con doppia conferma).
+ */
+
+function formatClock(totalSeconds) {
+  const s = Math.max(0, Math.ceil(totalSeconds));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+function createTimerView(overlayEl) {
+  const titleEl = overlayEl.querySelector('#ot');
+  const timeEl = overlayEl.querySelector('#tm');
+  const barEl = overlayEl.querySelector('#bi');
+  const graceEl = overlayEl.querySelector('#og');
+  const msgEl = overlayEl.querySelector('#om');
+  const buttonsEl = overlayEl.querySelector('#ob');
+
+  let confirmingStop = false;
+  let lastLayoutKey = '';
+
+  function resetStopConfirmation() {
+    confirmingStop = false;
+    lastLayoutKey = '';
+  }
+
+  function render(snapshot) {
+    if (!snapshot) {
+      overlayEl.hidden = true;
+      resetStopConfirmation();
+      return;
+    }
+
+    overlayEl.hidden = false;
+    titleEl.textContent = snapshot.label;
+    timeEl.textContent = formatClock(snapshot.remainingSeconds);
+    barEl.style.width = `${snapshot.progressPct.toFixed(2)}%`;
+
+    // Banner finestra di grazia Jolly (D3)
+    if (snapshot.canCancelGrace) {
+      graceEl.hidden = false;
+      graceEl.textContent = `Puoi ancora annullare senza usare il Jolly (${snapshot.graceRemainingSeconds} s)`;
+    } else {
+      graceEl.hidden = true;
+      graceEl.textContent = '';
+    }
+
+    // Messaggio avviso / pausa / fine
+    if (snapshot.status === 'finished') {
+      msgEl.textContent = snapshot.endMessage;
+    } else if (snapshot.status === 'paused') {
+      msgEl.textContent = 'Timer in pausa';
+    } else if (snapshot.warned && snapshot.warnMessage) {
+      msgEl.textContent = snapshot.warnMessage;
+    } else {
+      msgEl.textContent = '';
+    }
+
+    // Ricostruisce i pulsanti solo quando cambia lo stato logico (evita flicker durante il tick)
+    const layoutKey = `${snapshot.status}|${snapshot.canCancelGrace}|${confirmingStop}|${Boolean(snapshot.activityId)}`;
+    if (layoutKey === lastLayoutKey) return;
+    lastLayoutKey = layoutKey;
+
+    if (snapshot.status === 'finished') {
+      buttonsEl.innerHTML =
+        (snapshot.activityId
+          ? '<button type="button" class="go ok" data-timer-action="complete-done">Fatto ✔</button>'
+          : '') +
+        '<button type="button" class="go g" data-timer-action="complete-close">Chiudi</button>';
+      return;
+    }
+
+    const parts = [];
+    if (snapshot.canCancelGrace) {
+      parts.push('<button type="button" class="go warn" data-timer-action="cancel-jolly">Annulla Jolly</button>');
+    }
+    if (snapshot.status === 'running') {
+      parts.push('<button type="button" class="go" data-timer-action="pause">Pausa</button>');
+    } else if (snapshot.status === 'paused') {
+      parts.push('<button type="button" class="go ok" data-timer-action="resume">Riprendi</button>');
+    }
+
+    if (confirmingStop) {
+      parts.push('<button type="button" class="go sw" data-timer-action="confirm-stop">Conferma Stop</button>');
+      parts.push('<button type="button" class="go g" data-timer-action="abort-stop">Continua</button>');
+    } else {
+      parts.push('<button type="button" class="go g" data-timer-action="ask-stop">Stop</button>');
+    }
+
+    buttonsEl.innerHTML = parts.join('');
+  }
+
+  function setConfirmingStop(val) {
+    confirmingStop = Boolean(val);
+    lastLayoutKey = '';
+  }
+
+  return {
+    render,
+    setConfirmingStop,
+    resetStopConfirmation,
+  };
+}
+
+__exp.createTimerView = createTimerView;
+},
+"src/ui/adultView.js": function(__exp, __req) {
+const { DAY_NAMES, SETTINGS_LIMITS } = __req("src/core/config.js");
+const { hasPinConfigured, prepareNewPin, preparePinChange, verifyPin } = __req("src/core/auth.js");
+const { validateSettings } = __req("src/core/validation.js");
+const { getJollyStatus } = __req("src/core/jolly.js");
+const { formatDurationCompact, getDailySwitchBalance } = __req("src/core/minutes.js");
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+/**
+ * Vista Area Adulti (PIN sicuro, validazione rigorosa, correzioni giornaliere,
+ * conferme per operazioni distruttive).
+ */
+function createAdultView(modalEl, callbacks) {
+  let resetConfirm = false;
+  let switchResetConfirm = false;
+
+  function close() {
+    resetConfirm = false;
+    switchResetConfirm = false;
+    modalEl.hidden = true;
+    modalEl.innerHTML = '';
+  }
+
+  function showBox(html) {
+    modalEl.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`;
+    modalEl.hidden = false;
+    const firstInput = modalEl.querySelector('input');
+    if (firstInput) setTimeout(() => firstInput.focus(), 40);
+  }
+
+  function openEntry(settings) {
+    if (hasPinConfigured(settings)) {
+      openPinPrompt(settings);
+    } else {
+      openPinSetup(settings, false);
+    }
+  }
+
+  function openPinPrompt(settings, errorMsg = '') {
+    showBox(`
+      <h2>Solo adulti</h2>
+      <p>Scrivi il PIN di 4 numeri</p>
+      <form id="adult-pin-form" autocomplete="off">
+        <input id="pn" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+        <p id="pe" class="er">${escapeHtml(errorMsg)}</p>
+        <button type="submit" class="go">OK</button>
+        <button type="button" class="go g" data-adult-action="close">Annulla</button>
+      </form>
+    `);
+
+    const form = modalEl.querySelector('#adult-pin-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const value = modalEl.querySelector('#pn').value.trim();
+      if (verifyPin(value, settings)) {
+        openPanel();
+      } else {
+        openPinPrompt(settings, 'PIN sbagliato');
+      }
+    });
+  }
+
+  function openPinSetup(settings, isChange, errorMsg = '') {
+    const title = isChange ? 'Cambia PIN' : 'Crea il PIN';
+    const subtitle = isChange
+      ? 'Inserisci e conferma il nuovo PIN (4 numeri). Annullando il vecchio PIN resta attivo.'
+      : '4 numeri, solo per gli adulti (inseriscilo due volte per sicurezza).';
+
+    showBox(`
+      <h2>${title}</h2>
+      <p>${subtitle}</p>
+      <form id="adult-pin-setup-form" autocomplete="off">
+        <label>Nuovo PIN (4 cifre)
+          <input id="pn1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+        </label>
+        <label>Conferma PIN
+          <input id="pn2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+        </label>
+        <p id="pe" class="er">${escapeHtml(errorMsg)}</p>
+        <button type="submit" class="go ok">Salva PIN</button>
+        <button type="button" class="go g" data-adult-action="${isChange ? 'back-panel' : 'close'}">Annulla</button>
+      </form>
+    `);
+
+    const form = modalEl.querySelector('#adult-pin-setup-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p1 = modalEl.querySelector('#pn1').value.trim();
+      const p2 = modalEl.querySelector('#pn2').value.trim();
+
+      if (isChange) {
+        const res = preparePinChange(settings, p1, p2);
+        if (!res.ok) {
+          openPinSetup(settings, true, res.error);
+          return;
+        }
+        callbacks.onSaveSettings(res.settings);
+        openPanel('PIN aggiornato correttamente.');
+      } else {
+        const res = prepareNewPin(p1, p2);
+        if (!res.ok) {
+          openPinSetup(settings, false, res.error);
+          return;
+        }
+        callbacks.onSaveSettings({
+          ...settings,
+          pinSalt: res.record.pinSalt,
+          pinHash: res.record.pinHash,
+        });
+        openPanel('PIN creato correttamente.');
+      }
+    });
+  }
+
+  function openPanel(statusMessage = '', errors = {}, draftValues = null) {
+    const { settings, weekState, currentDayIndex, migrationWarnings } = callbacks.getState();
+    const values = draftValues || settings;
+    const dayName = DAY_NAMES[currentDayIndex] || 'Oggi';
+    const jolly = getJollyStatus(weekState.days[currentDayIndex], settings);
+    const balance = getDailySwitchBalance(currentDayIndex, weekState, settings);
+
+    const fieldsHtml = Object.entries(SETTINGS_LIMITS)
+      .map(([key, rule]) => {
+        const err = errors[key] ? `<span class="field-err">${escapeHtml(errors[key])}</span>` : '';
+        return `
+          <label>${escapeHtml(rule.label)} (${rule.min}–${rule.max})
+            <input name="${key}" type="number" inputmode="numeric" min="${rule.min}" max="${rule.max}" step="1" value="${escapeHtml(values[key])}" required>
+            ${err}
+          </label>
+        `;
+      })
+      .join('');
+
+    const warningsHtml =
+      migrationWarnings && migrationWarnings.length > 0
+        ? `<div class="adult-section"><h3>Avvisi migrazione dati</h3><p class="sm">${migrationWarnings.map(escapeHtml).join('<br>')}</p></div>`
+        : '';
+
+    showBox(`
+      <h2>Area adulti</h2>
+      ${statusMessage ? `<p class="ok-msg">${escapeHtml(statusMessage)}</p>` : ''}
+      <form id="adult-settings-form" novalidate>
+        ${fieldsHtml}
+        <button type="submit" class="go ok">Salva impostazioni</button>
+      </form>
+
+      <hr>
+
+      <div class="adult-section">
+        <h3>Correzioni rapide – ${escapeHtml(dayName)}</h3>
+        <p class="sm">Jolly usati: ${jolly.used} / ${jolly.total} · Switch usata: ${formatDurationCompact(balance.usedSeconds)}</p>
+        <button type="button" class="go jl" ${jolly.used > 0 ? '' : 'disabled'} data-adult-action="restore-jolly">Restituisci 1 Jolly</button>
+        <button type="button" class="go warn" ${balance.usedSeconds > 0 ? '' : 'disabled'} data-adult-action="reset-day-switch">${switchResetConfirm ? 'Conferma azzera Switch oggi' : 'Azzera Switch oggi'}</button>
+      </div>
+
+      ${warningsHtml}
+
+      <div class="adult-section">
+        <h3>Gestione settimana e sicurezza</h3>
+        <button type="button" class="go g" data-adult-action="reset-week">${resetConfirm ? 'Tocca ancora per confermare azzeramento settimana' : 'Azzera la settimana corrente'}</button>
+        <button type="button" class="go g" data-adult-action="change-pin">Cambia PIN</button>
+      </div>
+
+      <button type="button" class="go" data-adult-action="close">Chiudi</button>
+    `);
+
+    const form = modalEl.querySelector('#adult-settings-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const draft = {};
+      for (const key of Object.keys(SETTINGS_LIMITS)) {
+        draft[key] = formData.get(key);
+      }
+      const validated = validateSettings(draft);
+      if (!validated.ok) {
+        openPanel('', validated.errors, draft);
+        return;
+      }
+      const nextSettings = {
+        ...settings,
+        ...validated.value,
+      };
+      callbacks.onSaveSettings(nextSettings);
+      resetConfirm = false;
+      switchResetConfirm = false;
+      openPanel('Impostazioni salvate!');
+    });
+  }
+
+  modalEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-adult-action]');
+    if (!btn) return;
+    const action = btn.dataset.adultAction;
+    const { settings } = callbacks.getState();
+
+    if (action === 'close') {
+      close();
+      callbacks.onClose();
+    } else if (action === 'back-panel') {
+      openPanel();
+    } else if (action === 'change-pin') {
+      openPinSetup(settings, true);
+    } else if (action === 'restore-jolly') {
+      callbacks.onRestoreJolly();
+      openPanel('1 gettone Jolly restituito per il giorno selezionato.');
+    } else if (action === 'reset-day-switch') {
+      if (switchResetConfirm) {
+        switchResetConfirm = false;
+        callbacks.onResetDaySwitch();
+        openPanel('Minuti Switch del giorno azzerati.');
+      } else {
+        switchResetConfirm = true;
+        openPanel();
+      }
+    } else if (action === 'reset-week') {
+      if (resetConfirm) {
+        resetConfirm = false;
+        callbacks.onResetWeek();
+        close();
+        callbacks.onClose();
+      } else {
+        resetConfirm = true;
+        openPanel();
+      }
+    }
+  });
+
+  return {
+    open: () => openEntry(callbacks.getState().settings),
+    close,
+  };
+}
+
+__exp.createAdultView = createAdultView;
+}
+  };
+  const __cache = {};
+  function __req(id) {
+    if (__cache[id]) return __cache[id];
+    const exp = {};
+    __cache[id] = exp;
+    __mods[id](exp, __req);
+    return exp;
+  }
+  __req("src/main.js");
+})();
+</script>
+</body>
+</html>

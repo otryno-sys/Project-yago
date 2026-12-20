@@ -312,3 +312,16 @@ Prima di iniziare qualsiasi modifica funzionale, ti chiedo conferma sui seguenti
 | **D5** | **Modalità di apertura dell'app** | Oggi è un singolo file HTML apribile anche via `file://`. | **A)** Struttura modulare ES Modules (`index.html` + `src/`, per server/PWA/Android `WebViewAssetLoader`).<br>**B)** Come A + piccolo script locale per generare anche una versione single-file offline se serve aprirla via `file://`. | **Opzione A** (con opzione B facile da aggiungere in seguito se vi serve `file://`). |
 | **D6** | **Accesso allo Storico** | Non esiste ancora. | **A)** Visibile solo dentro l'Area Adulti (protetta da PIN).<br>**B)** Accessibile anche fuori dal PIN in sola lettura. | **Opzione A** (mantiene l'interfaccia bambino essenziale ed evita che lo storico diventi fonte di pressione). |
 | **D7** | **Comportamento Import Backup** | Non esiste ancora. | **A)** Sostituzione completa con anteprima e conferma.<br>**B)** Scelta tra *Sostituisci tutto* e *Unisci settimane*. | **Opzione A** per massima semplicità (estendibile a B se desiderato). |
+
+---
+
+## 8. Stato avanzamento – Fase 3 completata
+
+Le decisioni **D1–D7** sono state approvate e la **Fase 3** è stata implementata sul branch `consolidamento/audit-e-architettura` preservando integralmente [`missione_yago.html`](../missione_yago.html):
+
+- **D1 / D2 / D4:** implementati in `src/core/config.js`, `src/core/missions.js`, `src/core/rewards.js`, `src/core/minutes.js`.
+- **D3:** finestra di grazia di 10 s con pulsante *Annulla Jolly*, consumo singolo dopo la finestra, protezione doppio tap e ripristino da Area Adulti implementati in `src/core/jolly.js`, `src/core/timer.js`, `src/ui/timerView.js`, `src/ui/adultView.js`.
+- **D5:** struttura modulare ES Modules (`index.html`, `styles/app.css`, `src/*`) + generatore automatico a zero dipendenze `scripts/build-single-file.mjs` → `dist/missione_yago_standalone.html`.
+- **Migrazione v1 → v2:** implementata in `src/data/storage.js` e `src/data/migration.js` in modalità non distruttiva e idempotente.
+- **Fasi 4 (Storico), 5 (Backup JSON) e 6 (Rifinitura/Android):** non ancora avviate, in attesa di verifica e nuova autorizzazione.
+
