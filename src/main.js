@@ -1,5 +1,7 @@
 import {
   DEFAULT_SETTINGS,
+  STAR_LABELS,
+  STAR_POINTS,
   STORAGE_KEYS,
   SWITCH_WARNING_SECONDS,
 } from './core/config.js';
@@ -14,6 +16,7 @@ import {
   toggleStar,
 } from './core/missions.js';
 import {
+  formatDurationCompact,
   getDailySwitchBalance,
   recordSwitchUsage,
   resetDailySwitchUsage,
@@ -21,6 +24,11 @@ import {
 import { commitJollyConsumption, getJollyStatus, restoreOneJolly } from './core/jolly.js';
 import { createBlankWeek, sanitizeSettings } from './core/validation.js';
 import { createTimerController } from './core/timer.js';
+import {
+  HISTORY_EVENT_TYPES,
+  createHistoryLogger,
+  listWeeklySummaries,
+} from './core/history.js';
 import { createStorage } from './data/storage.js';
 import { runMigrationIfNeeded } from './data/migration.js';
 import { createBrowserPlatform } from './platform/platform.js';
@@ -136,23 +144,73 @@ export function bootApp() {
     return changed;
   }
 
-  // 4. Timer View + Controller persistente
+  // 4. Storico eventi (centralizzato) + Timer View + Controller persistente
+  const historyLogger = createHistoryLogger({ storage });
   const timerView = createTimerView(overlayEl);
   let tickInterval = null;
+
+  function getActivityLabel(dayIdx, actId) {
+    const act = getDayPlan(dayIdx).find((r) => r.id === actId);
+    return act ? act.l : actId;
+  }
 
   const timerController = createTimerController({
     storage,
     platform,
     onCommitSwitchSeconds: (wk, dayIdx, deltaSeconds) => {
-      mutateWeekByKey(wk, (w) => recordSwitchUsage(w, dayIdx, deltaSeconds));
+      let totalUsed = 0;
+      mutateWeekByKey(wk, (w) => {
+        totalUsed = recordSwitchUsage(w, dayIdx, deltaSeconds);
+      });
+      if (deltaSeconds > 0) {
+        const snap = timerController.getSnapshot();
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.SWITCH_USED,
+          weekKey: wk,
+          dayIndex: dayIdx,
+          summary: `Switch usata: ${formatDurationCompact(deltaSeconds)} (totale giorno: ${formatDurationCompact(totalUsed)})`,
+          meta: { deltaSeconds, totalUsedSeconds: totalUsed },
+          dedupeKey: snap?.id ? `switch:${snap.id}:${totalUsed}` : undefined,
+        });
+      }
       renderAll();
     },
     onCommitJolly: (wk, dayIdx) => {
-      mutateWeekByKey(wk, (w) => commitJollyConsumption(w, dayIdx, settings));
+      let committed = false;
+      let usedCount = 0;
+      mutateWeekByKey(wk, (w) => {
+        const res = commitJollyConsumption(w, dayIdx, settings);
+        committed = res.ok;
+        usedCount = res.used;
+      });
+      if (committed) {
+        const snap = timerController.getSnapshot();
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.JOLLY_USED,
+          weekKey: wk,
+          dayIndex: dayIdx,
+          summary: `Jolly usato (${usedCount}/${settings.jn})`,
+          meta: { usedCount, totalAllowed: settings.jn },
+          dedupeKey: snap?.id ? `jolly:${snap.id}` : undefined,
+        });
+      }
       renderAll();
     },
     onMarkActivityDone: (wk, dayIdx, actId) => {
-      mutateWeekByKey(wk, (w) => markActivityDone(w, dayIdx, actId, true));
+      let wasAlreadyDone = false;
+      mutateWeekByKey(wk, (w) => {
+        wasAlreadyDone = Boolean(w.days[dayIdx]?.dn?.[actId]);
+        markActivityDone(w, dayIdx, actId, true);
+      });
+      if (!wasAlreadyDone) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ACTIVITY_COMPLETED,
+          weekKey: wk,
+          dayIndex: dayIdx,
+          summary: `Attività completata (timer): ${getActivityLabel(dayIdx, actId)}`,
+          meta: { activityId: actId, source: 'timer' },
+        });
+      }
       renderAll();
     },
     onStateChange: (snapshot) => {
@@ -175,7 +233,7 @@ export function bootApp() {
     }
   }
 
-  // 5. Area Adulti
+  // 5. Area Adulti (unica porta di accesso allo Storico)
   const adultView = createAdultView(modalEl, {
     getState: () => ({
       settings,
@@ -183,23 +241,73 @@ export function bootApp() {
       currentDayIndex,
       migrationWarnings,
     }),
+    getHistoryData: () => ({
+      historyState: historyLogger.getGroupedByDay(),
+      weeklySummaries: listWeeklySummaries(storage, settings),
+    }),
     onSaveSettings: (nextSettings) => {
+      const numericChanged = ['sw', 'red', 'all', 'jp', 'jn'].some(
+        (k) => settings[k] !== nextSettings[k]
+      );
       persistSettings(nextSettings);
+      if (numericChanged) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ADULT_SETTINGS_UPDATED,
+          weekKey: weekState.weekKey,
+          dayIndex: currentDayIndex,
+          summary: `Impostazioni aggiornate (Switch ${nextSettings.sw}/${nextSettings.red} min, Dom ${nextSettings.all} min, Jolly ${nextSettings.jn}×${nextSettings.jp} min)`,
+          meta: {
+            sw: nextSettings.sw,
+            red: nextSettings.red,
+            all: nextSettings.all,
+            jp: nextSettings.jp,
+            jn: nextSettings.jn,
+          },
+        });
+      }
       renderAll();
     },
     onRestoreJolly: () => {
-      restoreOneJolly(weekState, currentDayIndex);
+      const res = restoreOneJolly(weekState, currentDayIndex);
       persistWeek(weekState);
+      if (res.ok) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ADULT_RESTORE_JOLLY,
+          weekKey: weekState.weekKey,
+          dayIndex: currentDayIndex,
+          summary: `Area Adulti: restituito 1 Jolly (usati: ${res.used}/${settings.jn})`,
+          meta: { usedAfter: res.used },
+        });
+      }
       renderAll();
     },
     onResetDaySwitch: () => {
+      const previousUsedSeconds = weekState.days[currentDayIndex]?.switchUsedSeconds || 0;
       resetDailySwitchUsage(weekState, currentDayIndex);
       persistWeek(weekState);
+      if (previousUsedSeconds > 0) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ADULT_RESET_DAY_SWITCH,
+          weekKey: weekState.weekKey,
+          dayIndex: currentDayIndex,
+          summary: `Area Adulti: azzerati minuti Switch del giorno (erano ${formatDurationCompact(previousUsedSeconds)})`,
+          meta: { previousUsedSeconds },
+        });
+      }
       renderAll();
     },
     onResetWeek: () => {
-      weekState = createBlankWeek(weekState.weekKey);
+      const wk = weekState.weekKey;
+      weekState = createBlankWeek(wk);
       persistWeek(weekState);
+      // Lo storico NON viene mai cancellato all'azzeramento settimana; l'evento viene registrato
+      historyLogger.record({
+        type: HISTORY_EVENT_TYPES.ADULT_RESET_WEEK,
+        weekKey: wk,
+        dayIndex: currentDayIndex,
+        summary: `Area Adulti: azzerata la settimana corrente (${wk})`,
+        meta: { weekKey: wk },
+      });
       renderAll();
     },
     onClose: () => {
@@ -235,12 +343,39 @@ export function bootApp() {
     syncCalendarIfNeeded();
 
     if (action === 'toggle-activity') {
-      toggleActivity(weekState, currentDayIndex, btn.dataset.id);
+      const actId = btn.dataset.id;
+      toggleActivity(weekState, currentDayIndex, actId);
+      const isNowDone = Boolean(weekState.days[currentDayIndex]?.dn?.[actId]);
       persistWeek(weekState);
+      const label = getActivityLabel(currentDayIndex, actId);
+      historyLogger.record({
+        type: isNowDone
+          ? HISTORY_EVENT_TYPES.ACTIVITY_COMPLETED
+          : HISTORY_EVENT_TYPES.ACTIVITY_UNCHECKED,
+        weekKey: weekState.weekKey,
+        dayIndex: currentDayIndex,
+        summary: isNowDone
+          ? `Attività completata: ${label}`
+          : `Spunta rimossa: ${label}`,
+        meta: { activityId: actId, source: 'manual' },
+      });
       renderAll();
     } else if (action === 'toggle-star') {
-      toggleStar(weekState, currentDayIndex, Number(btn.dataset.star));
+      const starIdx = Number(btn.dataset.star);
+      toggleStar(weekState, currentDayIndex, starIdx);
+      const isNowOn = Boolean(weekState.days[currentDayIndex]?.s?.[starIdx]);
       persistWeek(weekState);
+      const pts = STAR_POINTS[starIdx] || 0;
+      const starLabel = STAR_LABELS[starIdx] || `Stella ${starIdx + 1}`;
+      historyLogger.record({
+        type: isNowOn ? HISTORY_EVENT_TYPES.STAR_EARNED : HISTORY_EVENT_TYPES.STAR_REMOVED,
+        weekKey: weekState.weekKey,
+        dayIndex: currentDayIndex,
+        summary: isNowOn
+          ? `Stella assegnata (+${pts} min): ${starLabel}`
+          : `Stella rimossa (-${pts} min): ${starLabel}`,
+        meta: { starIndex: starIdx, minutesDelta: isNowOn ? pts : -pts },
+      });
       renderAll();
     } else if (action === 'start-activity-timer') {
       const act = getDayPlan(currentDayIndex).find((r) => r.id === btn.dataset.id);
@@ -295,7 +430,18 @@ export function bootApp() {
     } else if (action === 'resume') {
       timerController.resume();
     } else if (action === 'cancel-jolly') {
-      timerController.cancelJollyGrace();
+      const snapBefore = timerController.getSnapshot();
+      const cancelRes = timerController.cancelJollyGrace();
+      if (cancelRes.ok && cancelRes.cancelled) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.JOLLY_CANCELLED,
+          weekKey: snapBefore?.weekKey || weekState.weekKey,
+          dayIndex: Number.isInteger(snapBefore?.dayIndex) ? snapBefore.dayIndex : currentDayIndex,
+          summary: 'Jolly annullato entro la finestra di grazia (0 gettoni consumati)',
+          meta: {},
+          dedupeKey: snapBefore?.id ? `jolly-cancel:${snapBefore.id}` : undefined,
+        });
+      }
       renderAll();
     } else if (action === 'ask-stop') {
       timerView.setConfirmingStop(true);

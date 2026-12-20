@@ -369,3 +369,68 @@ main {
   font-size: 15px;
   color: #2B2D42;
 }
+
+.hist-week {
+  padding: 6px 0;
+  border-bottom: 1px solid #E3E7F2;
+  font-size: 14px;
+}
+
+.hist-week:last-child {
+  border-bottom: 0;
+}
+
+.hist-day {
+  margin: 10px 0 6px;
+}
+
+.hist-day h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #4D96FF;
+}
+
+.hist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hist-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid #EDF1FA;
+  font-size: 14px;
+}
+
+.hist-item:last-child {
+  border-bottom: 0;
+}
+
+.hist-time {
+  font-weight: 700;
+  color: #5E6275;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.hist-text {
+  flex: 1;
+}
+
+.hist-tag {
+  font-size: 12px;
+  background: #E8F1FF;
+  color: #2B2D42;
+  border-radius: 8px;
+  padding: 2px 6px;
+  flex: none;
+}
+
+.hist-empty {
+  text-align: center;
+  padding: 12px 0;
+}
+

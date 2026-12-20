@@ -8,6 +8,7 @@ import {
 import { validateSettings } from '../core/validation.js';
 import { getJollyStatus } from '../core/jolly.js';
 import { formatDurationCompact, getDailySwitchBalance } from '../core/minutes.js';
+import { renderHistoryViewHtml } from './historyView.js';
 
 function escapeHtml(str) {
   return String(str)
@@ -167,7 +168,8 @@ export function createAdultView(modalEl, callbacks) {
       ${warningsHtml}
 
       <div class="adult-section">
-        <h3>Gestione settimana e sicurezza</h3>
+        <h3>Storico e gestione</h3>
+        <button type="button" class="go" data-adult-action="open-history">📜 Storico attività</button>
         <button type="button" class="go g" data-adult-action="reset-week">${resetConfirm ? 'Tocca ancora per confermare azzeramento settimana' : 'Azzera la settimana corrente'}</button>
         <button type="button" class="go g" data-adult-action="change-pin">Cambia PIN</button>
       </div>
@@ -199,6 +201,11 @@ export function createAdultView(modalEl, callbacks) {
     });
   }
 
+  function openHistory() {
+    const data = callbacks.getHistoryData();
+    showBox(renderHistoryViewHtml(data));
+  }
+
   modalEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-adult-action]');
     if (!btn) return;
@@ -210,6 +217,8 @@ export function createAdultView(modalEl, callbacks) {
       callbacks.onClose();
     } else if (action === 'back-panel') {
       openPanel();
+    } else if (action === 'open-history') {
+      openHistory();
     } else if (action === 'change-pin') {
       openPinSetup(settings, true);
     } else if (action === 'restore-jolly') {
