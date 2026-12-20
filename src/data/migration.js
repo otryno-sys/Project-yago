@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, STAR_POINTS, STORAGE_KEYS } from '../core/config.js';
 import { createPinRecord } from '../core/auth.js';
+import { computeDailySwitchAllowance } from '../core/rewards.js';
 import {
   createBlankDay,
   isValidPinFormat,
@@ -125,8 +126,11 @@ export function runMigrationIfNeeded(storage, nowFn = () => Date.now()) {
   const skippedKeys = [];
 
   // 1. Migrazione impostazioni ('ys' -> 'yago_settings')
+  let settingsForMigration = { ...DEFAULT_SETTINGS };
   const existingV2Settings = storage.readJson(STORAGE_KEYS.SETTINGS);
-  if (existingV2Settings.ok && existingV2Settings.missing) {
+  if (existingV2Settings.ok && !existingV2Settings.missing && existingV2Settings.data) {
+    settingsForMigration = sanitizeSettings(existingV2Settings.data).settings;
+  } else if (existingV2Settings.ok && existingV2Settings.missing) {
     let settingsToSave = { ...DEFAULT_SETTINGS };
 
     if (hasLegacySettings) {
@@ -153,6 +157,7 @@ export function runMigrationIfNeeded(storage, nowFn = () => Date.now()) {
       }
     }
 
+    settingsForMigration = { ...settingsToSave };
     const saveSetRes = storage.writeJson(STORAGE_KEYS.SETTINGS, settingsToSave);
     if (!saveSetRes.ok) {
       return {
@@ -199,6 +204,17 @@ export function runMigrationIfNeeded(storage, nowFn = () => Date.now()) {
       weekKey: normalizedWeekKey,
       days: rawWeek.d.map((rawDay, idx) => migrateLegacyDay(rawDay, idx, warnings, legacyKey)),
     };
+
+    // VER-02: se nel prototipo v1 la ricompensa Switch del giorno risultava già completata
+    // (dn.ric === true), contabilizza la quota di quel giorno come già utilizzata così da
+    // impedire un secondo avvio nella giornata migrata senza alterare gli altri dati.
+    for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+      const day = migratedWeek.days[dayIndex];
+      if (day.dn.ric === true) {
+        const allowance = computeDailySwitchAllowance(dayIndex, migratedWeek, settingsForMigration);
+        day.switchUsedSeconds = Math.max(0, Math.round(allowance.earnedMinutes * 60));
+      }
+    }
 
     if (!isValidWeekState(migratedWeek)) {
       warnings.push(`Migrazione incoerente per "${legacyKey}": chiave sorgente conservata intatta.`);

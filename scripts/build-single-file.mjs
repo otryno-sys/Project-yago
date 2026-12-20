@@ -6,6 +6,17 @@
  *
  * Il bundle risultante usa uno <script> classico (non type="module"), quindi può essere
  * aperto direttamente anche via file:// su desktop e dispositivi mobili.
+ *
+ * LIMITAZIONI SINTATTICHE ATTUALI (VER-05 – requisiti per moduli futuri):
+ * - Supportati:
+ *   - `import { a, b } from './percorso.js';` (anche multi-linea e con alias `as`)
+ *   - `export function nome(...)` e `export async function nome(...)`
+ *   - `export const NOME = ...`
+ * - NON supportati (non usare nei moduli di `src/` senza prima estendere il generatore):
+ *   - `export default ...`
+ *   - `export let ...` / `export var ...` / `export { ... }` / re-export `export ... from ...`
+ *   - `import * as ns from '...'` o `import nome from '...'`
+ *   - `import(...)` dinamico
  */
 
 import fs from 'node:fs';

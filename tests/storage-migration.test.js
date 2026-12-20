@@ -4,6 +4,7 @@ import { createMemoryStorage, createStorage, STORAGE_ERRORS } from '../src/data/
 import { runMigrationIfNeeded, normalizeLegacyWeekKey } from '../src/data/migration.js';
 import { SCHEMA_VERSION, STORAGE_KEYS } from '../src/core/config.js';
 import { verifyPin } from '../src/core/auth.js';
+import { getDailySwitchBalance } from '../src/core/minutes.js';
 
 function makeLegacyWeek(overrides = {}) {
   const d = Array.from({ length: 7 }, () => ({ dn: {}, j: 0, s: [0, 0, 0, 0] }));
@@ -143,3 +144,66 @@ test('STO-01 / STO-02: gestione errori QuotaExceededError e JSON corrotto', () =
   assert.equal(readRes.errorCode, STORAGE_ERRORS.CORRUPTED_JSON);
   assert.equal(corruptMem.getItem('broken'), '{oops'); // non sovrascritto
 });
+
+test('VER-02: migrazione v1->v2 riconosce dn.ric=true come Switch già completata e preserva giorni non completati', () => {
+  const legacySettings = { sw: 50, red: 20, jp: 5, jn: 2, all: 70, pin: '2468' };
+  const legacyWeek = makeLegacyWeek({
+    // Lunedì: missione completa + Switch già fatta (dn.ric=true) -> 50 min già usati
+    0: { dn: { mat: true, blo: true, pre: true, ric: true }, j: 1, s: [1, 1, 1, 1] },
+    // Martedì: missione incompleta + Switch già fatta (dn.ric=true) -> 20 min già usati
+    1: { dn: { mat: true, ric: true }, j: 0, s: [1, 0, 0, 0] },
+    // Mercoledì: missione completa ma Switch NON fatta -> 0 usati, 50 min disponibili
+    2: { dn: { blo: true, pre: true }, j: 2, s: [0, 1, 0, 0] },
+    // Domenica: Switch già fatta con 8 min di stelle (5+2+1) -> 8 min già usati
+    6: { dn: { org: true, ric: true }, j: 0, s: [0, 0, 0, 0] },
+  });
+
+  const mem = createMemoryStorage({
+    ys: JSON.stringify(legacySettings),
+    'yw2026-4-6': JSON.stringify(legacyWeek),
+  });
+  const storage = createStorage(mem);
+
+  const res = runMigrationIfNeeded(storage);
+  assert.equal(res.ok, true);
+  assert.equal(res.migrated, true);
+
+  const v2Settings = storage.readJson(STORAGE_KEYS.SETTINGS).data;
+  const v2Week = storage.readJson('yago_week_2026-04-06').data;
+
+  // Lunedì (dn.ric=true, missione completa -> 50 min = 3000 s già consumati, impossibile riavviare)
+  const monBal = getDailySwitchBalance(0, v2Week, v2Settings);
+  assert.equal(v2Week.days[0].switchUsedSeconds, 3000);
+  assert.equal(monBal.remainingSeconds, 0);
+  assert.equal(monBal.canStart, false);
+  assert.equal(v2Week.days[0].j, 1);
+  assert.deepEqual(v2Week.days[0].s, [1, 1, 1, 1]);
+
+  // Martedì (dn.ric=true, missione incompleta -> 20 min = 1200 s già consumati)
+  const tueBal = getDailySwitchBalance(1, v2Week, v2Settings);
+  assert.equal(v2Week.days[1].switchUsedSeconds, 1200);
+  assert.equal(tueBal.remainingSeconds, 0);
+  assert.equal(tueBal.canStart, false);
+
+  // Mercoledì (dn.ric assente, missione completa -> 0 usati, tutti i 50 min disponibili)
+  const wedBal = getDailySwitchBalance(2, v2Week, v2Settings);
+  assert.equal(v2Week.days[2].switchUsedSeconds, 0);
+  assert.equal(wedBal.remainingSeconds, 3000);
+  assert.equal(wedBal.canStart, true);
+  assert.equal(v2Week.days[2].j, 2);
+
+  // Domenica (dn.ric=true, 8 min di stelle = 480 s già consumati)
+  const sunBal = getDailySwitchBalance(6, v2Week, v2Settings);
+  assert.equal(v2Week.days[6].switchUsedSeconds, 480);
+  assert.equal(sunBal.remainingSeconds, 0);
+  assert.equal(sunBal.canStart, false);
+
+  // Chiavi legacy originali intatte
+  assert.equal(mem.getItem('ys'), JSON.stringify(legacySettings));
+  assert.equal(mem.getItem('yw2026-4-6'), JSON.stringify(legacyWeek));
+
+  // Seconda migrazione non sottrae nuovamente minuti
+  runMigrationIfNeeded(storage);
+  assert.equal(storage.readJson('yago_week_2026-04-06').data.days[0].switchUsedSeconds, 3000);
+});
+
