@@ -93,12 +93,16 @@
 | **VAL-04** | Annullamento "Cambia PIN" (regressione BUG-08) | PIN esistente `1234`; adulto avvia "Cambia PIN" e preme "Annulla" | Il vecchio PIN `1234` rimane attivo e invariato |
 | **VAL-05** | Verifica PIN con hash+salt | PIN `1234` salvato come hash | Verifica corretta per `1234`, rifiuto per `0000`; nessuna stringa `"1234"` in chiaro in storage |
 
-### 2.8 Storico (`tests/history.test.js`)
+### 2.8 Storico (`tests/history.test.js` – implementato in Fase 4)
 | ID | Scenario | Input / Precondizioni | Risultato atteso |
 |---|---|---|---|
-| **HIS-01** | Elenco settimane ordinate | 3 settimane salvate (`2026-03-30`, `2026-04-06`, `2026-04-13`) | Ordinate cronologicamente (più recente per prima) |
-| **HIS-02** | Riepilogo settimanale completo | Dati misti su 7 giorni (missioni, stelle, minuti usati, Jolly) | Calcola esattamente: giorni completati, stelle (`X/20`), minuti guadagnati, minuti usati, minuti residui, Jolly usati |
-| **HIS-03** | Dettaglio giorno precedente | Consultazione di un giorno passato | Mostra attività completate con etichette corrette per quel tipo di giorno (feriale/sabato/domenica) |
+| **HIS-01** | Registrazione eventi, data/ora e ordinamento cronologico | Eventi in giorni e orari diversi (`16:30`, `17:45`, giorno successivo `09:05`) | Giorni ordinati dal più recente al meno recente; eventi ordinati per timestamp decrescente con ora `HH:MM` e data italiana leggibile |
+| **HIS-02** | Assenza di duplicazioni | Due chiamate `record()` con stesso `dedupeKey` | Seconda chiamata restituisce `duplicate: true`; salvato un solo evento |
+| **HIS-03** | Persistenza chiusura/riapertura | Nuova istanza `createHistoryLogger` sullo stesso storage | Eventi precedenti caricati integralmente |
+| **HIS-04** | Compatibilità dati preesistenti (v1 migrati) | Migrazione `ys` + `yw2026-4-6` senza `yago_history` | Zero eventi passati inventati; riepilogo settimanale calcolato correttamente |
+| **HIS-05** | Azzeramento settimana corrente | Reset settimana corrente con eventi già registrati | Storico precedente preservato + evento `ADULT_RESET_WEEK` aggiunto |
+| **HIS-06** | Dati corrotti o incompleti | JSON rotto in `yago_history` e array con voci incomplete | Dato corrotto conservato intatto e segnalato; voci incomplete filtrate con `skippedCount` |
+| **HIS-07** | Accesso esclusivo da Area Adulti | Render vista principale bambino (`mainView.js`), `index.html` e `historyView.js` | Zero riferimenti allo storico fuori dall'Area Adulti; gestione corretta di storico vuoto e corrotto |
 
 ### 2.9 Backup, ripristino, migrazione e resilienza storage (`tests/backup-migration.test.js`)
 | ID | Scenario | Input / Precondizioni | Risultato atteso |

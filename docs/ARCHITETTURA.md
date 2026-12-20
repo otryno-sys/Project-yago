@@ -322,6 +322,7 @@ Le decisioni **D1–D7** sono state approvate e la **Fase 3** è stata implement
 - **D1 / D2 / D4:** implementati in `src/core/config.js`, `src/core/missions.js`, `src/core/rewards.js`, `src/core/minutes.js`.
 - **D3:** finestra di grazia di 10 s con pulsante *Annulla Jolly*, consumo singolo dopo la finestra, protezione doppio tap e ripristino da Area Adulti implementati in `src/core/jolly.js`, `src/core/timer.js`, `src/ui/timerView.js`, `src/ui/adultView.js`.
 - **D5:** struttura modulare ES Modules (`index.html`, `styles/app.css`, `src/*`) + generatore automatico a zero dipendenze `scripts/build-single-file.mjs` → `dist/missione_yago_standalone.html`.
-- **Migrazione v1 → v2:** implementata in `src/data/storage.js` e `src/data/migration.js` in modalità non distruttiva e idempotente.
-- **Fasi 4 (Storico), 5 (Backup JSON) e 6 (Rifinitura/Android):** non ancora avviate, in attesa di verifica e nuova autorizzazione.
+- **Migrazione v1 → v2:** implementata in `src/data/storage.js` e `src/data/migration.js` in modalità non distruttiva e idempotente (inclusa `VER-02` per giornate v1 con `dn.ric === true`).
+- **Fase 4 (Storico – completata su `feature/storico-fase-4`):** implementati `src/core/history.js` (chiave `yago_history`, eventi tipizzati con deduplicazione, raggruppamento cronologico per giorno, riepiloghi settimanali) e `src/ui/historyView.js` accessibile esclusivamente dall'Area Adulti protetta da PIN. Dettagli in [`FASE_4_STORICO.md`](FASE_4_STORICO.md).
+- **Fasi 5 (Backup JSON) e 6 (Rifinitura/Android):** non ancora avviate, in attesa di verifica e nuova autorizzazione.
 
