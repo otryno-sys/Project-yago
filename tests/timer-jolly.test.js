@@ -275,3 +275,153 @@ test('D3 / JOL-REOPEN: chiusura e riapertura durante e dopo la finestra di grazi
   assert.equal(snapAfter.canCancelGrace, false);
   assert.equal(h.week.days[0].j, 1);
 });
+
+test('VER-01: orologio spostato indietro durante timer Switch non aumenta mai il residuo né regala minuti', () => {
+  const h = createHarness(new Date(2026, 3, 8, 17, 0, 0).getTime());
+  markActivityDone(h.week, 2, 'blo', true);
+  markActivityDone(h.week, 2, 'pre', true);
+  const ctrl = h.makeController();
+
+  ctrl.start({
+    type: 'switch',
+    weekKey: '2026-04-06',
+    dayIndex: 2,
+    activityId: 'ric',
+    label: 'Switch',
+    totalSeconds: 1800,
+  });
+
+  // Trascorsi 10 minuti -> restano 20 minuti (1200 s)
+  h.advanceSec(600);
+  let snap = ctrl.evaluate();
+  assert.equal(snap.remainingSeconds, 1200);
+
+  // Orologio spostato INDIETRO di 30 minuti -> deve restare 1200 s (mai 3000 s né 1800 s!)
+  h.advanceSec(-1800);
+  snap = ctrl.evaluate();
+  assert.equal(snap.remainingSeconds, 1200);
+  assert.ok(snap.remainingSeconds <= snap.totalSeconds);
+
+  // Anche mettendo in pausa subito dopo, pausedRemainingMs resta 1200 s
+  const p = ctrl.pause();
+  assert.equal(p.ok, true);
+  assert.equal(p.snapshot.remainingSeconds, 1200);
+
+  // Ripresa e altri 20 minuti -> completa e contabilizza esattamente 1800 s
+  ctrl.resume();
+  h.advanceSec(1200);
+  snap = ctrl.evaluate();
+  assert.equal(snap.status, 'finished');
+  assert.equal(h.week.days[2].switchUsedSeconds, 1800);
+});
+
+test('VER-01: orologio spostato avanti (+2h) e riapertura dopo spostamento indietro', () => {
+  const h = createHarness(new Date(2026, 3, 8, 17, 0, 0).getTime());
+  const ctrl1 = h.makeController();
+  ctrl1.start({
+    type: 'switch',
+    weekKey: '2026-04-06',
+    dayIndex: 3,
+    activityId: 'ric',
+    label: 'Switch',
+    totalSeconds: 1800,
+  });
+
+  // Trascorsi 5 minuti e salvati in storage via evaluate (lastPersistedAt >= 5s)
+  h.advanceSec(300);
+  ctrl1.evaluate();
+
+  // Chiusura app, orologio portato indietro di 1 ora, riapertura app
+  h.advanceSec(-3600);
+  const ctrl2 = h.makeController();
+  const restored = ctrl2.restore();
+  assert.equal(restored.status, 'running');
+  assert.equal(restored.remainingSeconds, 1500); // resta 25 min, non cresce mai!
+
+  // Orologio portato avanti di 2 ore -> scade e contabilizza esattamente 1800 s (mai 7200 s)
+  h.advanceSec(7200);
+  const done = ctrl2.evaluate();
+  assert.equal(done.status, 'finished');
+  assert.equal(h.week.days[3].switchUsedSeconds, 1800);
+});
+
+test('VER-01 (Jolly): orologio spostato indietro non estende la finestra di grazia di 10s', () => {
+  const h = createHarness(new Date(2026, 3, 8, 17, 0, 0).getTime());
+  const ctrl = h.makeController();
+  ctrl.start({
+    type: 'jolly',
+    weekKey: '2026-04-06',
+    dayIndex: 0,
+    label: 'Pausa Jolly',
+    totalSeconds: 300,
+  });
+
+  // Trascorsi 6 s -> restano 4 s di grazia
+  h.advanceSec(6);
+  let snap = ctrl.evaluate();
+  assert.equal(snap.graceRemainingSeconds, 4);
+  assert.equal(h.week.days[0].j, 0);
+
+  // Orologio spostato indietro di 60 s -> restano comunque solo 4 s di grazia!
+  h.advanceSec(-60);
+  snap = ctrl.evaluate();
+  assert.equal(snap.graceRemainingSeconds, 4);
+  assert.equal(snap.canCancelGrace, true);
+
+  // Dopo 4 s consuma regolarmente il Jolly
+  h.advanceSec(4);
+  snap = ctrl.evaluate();
+  assert.equal(snap.jollyCommitted, true);
+  assert.equal(snap.canCancelGrace, false);
+  assert.equal(h.week.days[0].j, 1);
+});
+
+test('VER-04: stop Switch inferiore a 500 ms contabilizza comunque 1 secondo (mai 0 s)', () => {
+  let now = new Date(2026, 3, 9, 17, 0, 0).getTime();
+  const h = createHarness(now);
+  const ctrl = createTimerController({
+    storage: h.storage,
+    clock: () => now,
+    platform: h.platform,
+    onCommitSwitchSeconds: (_wk, dayIdx, delta) => recordSwitchUsage(h.week, dayIdx, delta),
+  });
+
+  ctrl.start({
+    type: 'switch',
+    weekKey: '2026-04-06',
+    dayIndex: 4,
+    activityId: 'ric',
+    label: 'Switch',
+    totalSeconds: 600,
+  });
+  now += 250; // 250 ms
+  const res = ctrl.stop();
+  assert.equal(res.ok, true);
+  assert.equal(res.committedSwitchSeconds, 1);
+  assert.equal(h.week.days[4].switchUsedSeconds, 1);
+});
+
+test('Saldo / cambio giornata durante sessione: i minuti sono attribuiti al giorno di avvio', () => {
+  let now = new Date(2026, 3, 6, 23, 50, 0).getTime(); // Lun 23:50
+  const h = createHarness(now);
+  const ctrl = createTimerController({
+    storage: h.storage,
+    clock: () => now,
+    platform: h.platform,
+    onCommitSwitchSeconds: (_wk, dayIdx, delta) => recordSwitchUsage(h.week, dayIdx, delta),
+  });
+
+  ctrl.start({
+    type: 'switch',
+    weekKey: '2026-04-06',
+    dayIndex: 0,
+    activityId: 'ric',
+    label: 'Switch',
+    totalSeconds: 1800,
+  });
+  now = new Date(2026, 3, 7, 0, 10, 0).getTime(); // Mar 00:10 (+20 min)
+  ctrl.stop();
+  assert.equal(h.week.days[0].switchUsedSeconds, 1200);
+  assert.equal(h.week.days[1].switchUsedSeconds, 0);
+});
+

@@ -340,10 +340,22 @@ export function bootApp() {
     }
   }, 60_000);
 
-  // 9. Primo render + eventuale ripristino timer persistito
+  // 9. Primo render + eventuale ripristino timer persistito (VER-03: allinea il tab al giorno della sessione)
   renderTitle(h1El);
+  const restoredTimer = timerController.restore();
+  if (
+    restoredTimer &&
+    restoredTimer.weekKey === weekState.weekKey &&
+    Number.isInteger(restoredTimer.dayIndex) &&
+    restoredTimer.dayIndex >= 0 &&
+    restoredTimer.dayIndex < 7
+  ) {
+    currentDayIndex = restoredTimer.dayIndex;
+  }
   renderAll();
-  timerController.restore();
+  if (restoredTimer) {
+    timerView.render(restoredTimer);
+  }
 }
 
 if (typeof document !== 'undefined') {
