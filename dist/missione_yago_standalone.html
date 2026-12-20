@@ -379,6 +379,71 @@ main {
   color: #2B2D42;
 }
 
+.hist-week {
+  padding: 6px 0;
+  border-bottom: 1px solid #E3E7F2;
+  font-size: 14px;
+}
+
+.hist-week:last-child {
+  border-bottom: 0;
+}
+
+.hist-day {
+  margin: 10px 0 6px;
+}
+
+.hist-day h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #4D96FF;
+}
+
+.hist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hist-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid #EDF1FA;
+  font-size: 14px;
+}
+
+.hist-item:last-child {
+  border-bottom: 0;
+}
+
+.hist-time {
+  font-weight: 700;
+  color: #5E6275;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.hist-text {
+  flex: 1;
+}
+
+.hist-tag {
+  font-size: 12px;
+  background: #E8F1FF;
+  color: #2B2D42;
+  border-radius: 8px;
+  padding: 2px 6px;
+  flex: none;
+}
+
+.hist-empty {
+  text-align: center;
+  padding: 12px 0;
+}
+
+
 </style>
 </head>
 <body>
@@ -407,12 +472,13 @@ main {
   'use strict';
   const __mods = {
 "src/main.js": function(__exp, __req) {
-const { DEFAULT_SETTINGS, STORAGE_KEYS, SWITCH_WARNING_SECONDS } = __req("src/core/config.js");
+const { DEFAULT_SETTINGS, STAR_LABELS, STAR_POINTS, STORAGE_KEYS, SWITCH_WARNING_SECONDS } = __req("src/core/config.js");
 const { getDayIndex, getDayPlan, getWeekKey, loadOrCreateWeek, markActivityDone, saveWeek, toggleActivity, toggleStar } = __req("src/core/missions.js");
-const { getDailySwitchBalance, recordSwitchUsage, resetDailySwitchUsage } = __req("src/core/minutes.js");
+const { formatDurationCompact, getDailySwitchBalance, recordSwitchUsage, resetDailySwitchUsage } = __req("src/core/minutes.js");
 const { commitJollyConsumption, getJollyStatus, restoreOneJolly } = __req("src/core/jolly.js");
 const { createBlankWeek, sanitizeSettings } = __req("src/core/validation.js");
 const { createTimerController } = __req("src/core/timer.js");
+const { HISTORY_EVENT_TYPES, createHistoryLogger, listWeeklySummaries } = __req("src/core/history.js");
 const { createStorage } = __req("src/data/storage.js");
 const { runMigrationIfNeeded } = __req("src/data/migration.js");
 const { createBrowserPlatform } = __req("src/platform/platform.js");
@@ -527,23 +593,73 @@ function bootApp() {
     return changed;
   }
 
-  // 4. Timer View + Controller persistente
+  // 4. Storico eventi (centralizzato) + Timer View + Controller persistente
+  const historyLogger = createHistoryLogger({ storage });
   const timerView = createTimerView(overlayEl);
   let tickInterval = null;
+
+  function getActivityLabel(dayIdx, actId) {
+    const act = getDayPlan(dayIdx).find((r) => r.id === actId);
+    return act ? act.l : actId;
+  }
 
   const timerController = createTimerController({
     storage,
     platform,
     onCommitSwitchSeconds: (wk, dayIdx, deltaSeconds) => {
-      mutateWeekByKey(wk, (w) => recordSwitchUsage(w, dayIdx, deltaSeconds));
+      let totalUsed = 0;
+      mutateWeekByKey(wk, (w) => {
+        totalUsed = recordSwitchUsage(w, dayIdx, deltaSeconds);
+      });
+      if (deltaSeconds > 0) {
+        const snap = timerController.getSnapshot();
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.SWITCH_USED,
+          weekKey: wk,
+          dayIndex: dayIdx,
+          summary: `Switch usata: ${formatDurationCompact(deltaSeconds)} (totale giorno: ${formatDurationCompact(totalUsed)})`,
+          meta: { deltaSeconds, totalUsedSeconds: totalUsed },
+          dedupeKey: snap?.id ? `switch:${snap.id}:${totalUsed}` : undefined,
+        });
+      }
       renderAll();
     },
     onCommitJolly: (wk, dayIdx) => {
-      mutateWeekByKey(wk, (w) => commitJollyConsumption(w, dayIdx, settings));
+      let committed = false;
+      let usedCount = 0;
+      mutateWeekByKey(wk, (w) => {
+        const res = commitJollyConsumption(w, dayIdx, settings);
+        committed = res.ok;
+        usedCount = res.used;
+      });
+      if (committed) {
+        const snap = timerController.getSnapshot();
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.JOLLY_USED,
+          weekKey: wk,
+          dayIndex: dayIdx,
+          summary: `Jolly usato (${usedCount}/${settings.jn})`,
+          meta: { usedCount, totalAllowed: settings.jn },
+          dedupeKey: snap?.id ? `jolly:${snap.id}` : undefined,
+        });
+      }
       renderAll();
     },
     onMarkActivityDone: (wk, dayIdx, actId) => {
-      mutateWeekByKey(wk, (w) => markActivityDone(w, dayIdx, actId, true));
+      let wasAlreadyDone = false;
+      mutateWeekByKey(wk, (w) => {
+        wasAlreadyDone = Boolean(w.days[dayIdx]?.dn?.[actId]);
+        markActivityDone(w, dayIdx, actId, true);
+      });
+      if (!wasAlreadyDone) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ACTIVITY_COMPLETED,
+          weekKey: wk,
+          dayIndex: dayIdx,
+          summary: `Attività completata (timer): ${getActivityLabel(dayIdx, actId)}`,
+          meta: { activityId: actId, source: 'timer' },
+        });
+      }
       renderAll();
     },
     onStateChange: (snapshot) => {
@@ -566,7 +682,7 @@ function bootApp() {
     }
   }
 
-  // 5. Area Adulti
+  // 5. Area Adulti (unica porta di accesso allo Storico)
   const adultView = createAdultView(modalEl, {
     getState: () => ({
       settings,
@@ -574,23 +690,73 @@ function bootApp() {
       currentDayIndex,
       migrationWarnings,
     }),
+    getHistoryData: () => ({
+      historyState: historyLogger.getGroupedByDay(),
+      weeklySummaries: listWeeklySummaries(storage, settings),
+    }),
     onSaveSettings: (nextSettings) => {
+      const numericChanged = ['sw', 'red', 'all', 'jp', 'jn'].some(
+        (k) => settings[k] !== nextSettings[k]
+      );
       persistSettings(nextSettings);
+      if (numericChanged) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ADULT_SETTINGS_UPDATED,
+          weekKey: weekState.weekKey,
+          dayIndex: currentDayIndex,
+          summary: `Impostazioni aggiornate (Switch ${nextSettings.sw}/${nextSettings.red} min, Dom ${nextSettings.all} min, Jolly ${nextSettings.jn}×${nextSettings.jp} min)`,
+          meta: {
+            sw: nextSettings.sw,
+            red: nextSettings.red,
+            all: nextSettings.all,
+            jp: nextSettings.jp,
+            jn: nextSettings.jn,
+          },
+        });
+      }
       renderAll();
     },
     onRestoreJolly: () => {
-      restoreOneJolly(weekState, currentDayIndex);
+      const res = restoreOneJolly(weekState, currentDayIndex);
       persistWeek(weekState);
+      if (res.ok) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ADULT_RESTORE_JOLLY,
+          weekKey: weekState.weekKey,
+          dayIndex: currentDayIndex,
+          summary: `Area Adulti: restituito 1 Jolly (usati: ${res.used}/${settings.jn})`,
+          meta: { usedAfter: res.used },
+        });
+      }
       renderAll();
     },
     onResetDaySwitch: () => {
+      const previousUsedSeconds = weekState.days[currentDayIndex]?.switchUsedSeconds || 0;
       resetDailySwitchUsage(weekState, currentDayIndex);
       persistWeek(weekState);
+      if (previousUsedSeconds > 0) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.ADULT_RESET_DAY_SWITCH,
+          weekKey: weekState.weekKey,
+          dayIndex: currentDayIndex,
+          summary: `Area Adulti: azzerati minuti Switch del giorno (erano ${formatDurationCompact(previousUsedSeconds)})`,
+          meta: { previousUsedSeconds },
+        });
+      }
       renderAll();
     },
     onResetWeek: () => {
-      weekState = createBlankWeek(weekState.weekKey);
+      const wk = weekState.weekKey;
+      weekState = createBlankWeek(wk);
       persistWeek(weekState);
+      // Lo storico NON viene mai cancellato all'azzeramento settimana; l'evento viene registrato
+      historyLogger.record({
+        type: HISTORY_EVENT_TYPES.ADULT_RESET_WEEK,
+        weekKey: wk,
+        dayIndex: currentDayIndex,
+        summary: `Area Adulti: azzerata la settimana corrente (${wk})`,
+        meta: { weekKey: wk },
+      });
       renderAll();
     },
     onClose: () => {
@@ -626,12 +792,39 @@ function bootApp() {
     syncCalendarIfNeeded();
 
     if (action === 'toggle-activity') {
-      toggleActivity(weekState, currentDayIndex, btn.dataset.id);
+      const actId = btn.dataset.id;
+      toggleActivity(weekState, currentDayIndex, actId);
+      const isNowDone = Boolean(weekState.days[currentDayIndex]?.dn?.[actId]);
       persistWeek(weekState);
+      const label = getActivityLabel(currentDayIndex, actId);
+      historyLogger.record({
+        type: isNowDone
+          ? HISTORY_EVENT_TYPES.ACTIVITY_COMPLETED
+          : HISTORY_EVENT_TYPES.ACTIVITY_UNCHECKED,
+        weekKey: weekState.weekKey,
+        dayIndex: currentDayIndex,
+        summary: isNowDone
+          ? `Attività completata: ${label}`
+          : `Spunta rimossa: ${label}`,
+        meta: { activityId: actId, source: 'manual' },
+      });
       renderAll();
     } else if (action === 'toggle-star') {
-      toggleStar(weekState, currentDayIndex, Number(btn.dataset.star));
+      const starIdx = Number(btn.dataset.star);
+      toggleStar(weekState, currentDayIndex, starIdx);
+      const isNowOn = Boolean(weekState.days[currentDayIndex]?.s?.[starIdx]);
       persistWeek(weekState);
+      const pts = STAR_POINTS[starIdx] || 0;
+      const starLabel = STAR_LABELS[starIdx] || `Stella ${starIdx + 1}`;
+      historyLogger.record({
+        type: isNowOn ? HISTORY_EVENT_TYPES.STAR_EARNED : HISTORY_EVENT_TYPES.STAR_REMOVED,
+        weekKey: weekState.weekKey,
+        dayIndex: currentDayIndex,
+        summary: isNowOn
+          ? `Stella assegnata (+${pts} min): ${starLabel}`
+          : `Stella rimossa (-${pts} min): ${starLabel}`,
+        meta: { starIndex: starIdx, minutesDelta: isNowOn ? pts : -pts },
+      });
       renderAll();
     } else if (action === 'start-activity-timer') {
       const act = getDayPlan(currentDayIndex).find((r) => r.id === btn.dataset.id);
@@ -686,7 +879,18 @@ function bootApp() {
     } else if (action === 'resume') {
       timerController.resume();
     } else if (action === 'cancel-jolly') {
-      timerController.cancelJollyGrace();
+      const snapBefore = timerController.getSnapshot();
+      const cancelRes = timerController.cancelJollyGrace();
+      if (cancelRes.ok && cancelRes.cancelled) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.JOLLY_CANCELLED,
+          weekKey: snapBefore?.weekKey || weekState.weekKey,
+          dayIndex: Number.isInteger(snapBefore?.dayIndex) ? snapBefore.dayIndex : currentDayIndex,
+          summary: 'Jolly annullato entro la finestra di grazia (0 gettoni consumati)',
+          meta: {},
+          dedupeKey: snapBefore?.id ? `jolly-cancel:${snapBefore.id}` : undefined,
+        });
+      }
       renderAll();
     } else if (action === 'ask-stop') {
       timerView.setConfirmingStop(true);
@@ -771,6 +975,7 @@ const STORAGE_KEYS = Object.freeze({
   META: 'yago_meta',
   SETTINGS: 'yago_settings',
   ACTIVE_TIMER: 'yago_active_timer',
+  HISTORY: 'yago_history',
   WEEK_PREFIX: 'yago_week_',
   LEGACY_SETTINGS: 'ys',
   LEGACY_WEEK_PREFIX: 'yw',
@@ -1885,6 +2090,385 @@ function createTimerController({
 
 __exp.createTimerController = createTimerController;
 },
+"src/core/history.js": function(__exp, __req) {
+const { DAY_NAMES, DEFAULT_SETTINGS, STORAGE_KEYS } = __req("src/core/config.js");
+const { isMissionComplete } = __req("src/core/missions.js");
+const { computeWeeklyStars } = __req("src/core/rewards.js");
+const { getDailySwitchBalance } = __req("src/core/minutes.js");
+/**
+ * Modulo Storico (Fase 4):
+ * - Registrazione centralizzata degli eventi significativi in localStorage ('yago_history').
+ * - Nessuna invenzione di eventi passati non presenti nei dati.
+ * - Ordinamento cronologico (più recenti in evidenza) e raggruppamento per giorno.
+ * - Gestione resiliente di storico vuoto, dati corrotti o incompleti.
+ * - Riepilogo settimanale sereno dalle settimane salvate ('yago_week_*').
+ */
+
+const HISTORY_VERSION = 1;
+const MAX_HISTORY_EVENTS = 1000;
+
+const HISTORY_EVENT_TYPES = Object.freeze({
+  ACTIVITY_COMPLETED: 'ACTIVITY_COMPLETED',
+  ACTIVITY_UNCHECKED: 'ACTIVITY_UNCHECKED',
+  STAR_EARNED: 'STAR_EARNED',
+  STAR_REMOVED: 'STAR_REMOVED',
+  SWITCH_USED: 'SWITCH_USED',
+  JOLLY_USED: 'JOLLY_USED',
+  JOLLY_CANCELLED: 'JOLLY_CANCELLED',
+  ADULT_RESTORE_JOLLY: 'ADULT_RESTORE_JOLLY',
+  ADULT_RESET_DAY_SWITCH: 'ADULT_RESET_DAY_SWITCH',
+  ADULT_RESET_WEEK: 'ADULT_RESET_WEEK',
+  ADULT_SETTINGS_UPDATED: 'ADULT_SETTINGS_UPDATED',
+});
+
+const VALID_EVENT_TYPES = new Set(Object.values(HISTORY_EVENT_TYPES));
+
+const MONTH_NAMES_IT = Object.freeze([
+  'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
+  'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
+]);
+
+let eventSeq = 0;
+
+/** Formatta una data locale come YYYY-MM-DD. */
+function formatLocalIsoDate(timestamp) {
+  const d = new Date(timestamp);
+  const y = String(d.getFullYear()).padStart(4, '0');
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/** Formatta l'orario locale come HH:MM (24 ore). */
+function formatLocalTime(timestamp) {
+  const d = new Date(timestamp);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+/** Formatta YYYY-MM-DD in data italiana leggibile (es. "Lunedì 6 aprile 2026"). */
+function formatItalianDate(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+  if (!m) return String(isoDate || 'Data non disponibile');
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const dt = new Date(year, month - 1, day);
+  if (
+    dt.getFullYear() !== year ||
+    dt.getMonth() !== month - 1 ||
+    dt.getDate() !== day
+  ) {
+    return String(isoDate);
+  }
+  const dayIdx = (dt.getDay() + 6) % 7;
+  const dayName = DAY_NAMES[dayIdx] || '';
+  const monthName = MONTH_NAMES_IT[month - 1] || '';
+  return `${dayName} ${day} ${monthName} ${year}`;
+}
+
+/** Verifica e normalizza un singolo evento; restituisce null se invalido/incompleto. */
+function sanitizeHistoryEvent(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.id !== 'string' || raw.id.trim().length === 0) return null;
+  if (!VALID_EVENT_TYPES.has(raw.type)) return null;
+  if (typeof raw.timestamp !== 'number' || !Number.isFinite(raw.timestamp) || raw.timestamp <= 0) {
+    return null;
+  }
+  if (typeof raw.summary !== 'string' || raw.summary.trim().length === 0) return null;
+
+  const isoDate =
+    typeof raw.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.isoDate)
+      ? raw.isoDate
+      : formatLocalIsoDate(raw.timestamp);
+
+  const dayIndex =
+    Number.isInteger(raw.dayIndex) && raw.dayIndex >= 0 && raw.dayIndex <= 6
+      ? raw.dayIndex
+      : null;
+
+  const weekKey =
+    typeof raw.weekKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.weekKey)
+      ? raw.weekKey
+      : null;
+
+  const meta =
+    raw.meta && typeof raw.meta === 'object' && !Array.isArray(raw.meta)
+      ? raw.meta
+      : {};
+
+  const event = {
+    id: raw.id,
+    type: raw.type,
+    timestamp: raw.timestamp,
+    isoDate,
+    weekKey,
+    dayIndex,
+    summary: raw.summary.trim(),
+    meta,
+  };
+
+  if (typeof raw.dedupeKey === 'string' && raw.dedupeKey.length > 0) {
+    event.dedupeKey = raw.dedupeKey;
+  }
+
+  return event;
+}
+
+/** Ordina gli eventi in ordine cronologico inverso (più recenti prima). */
+function sortEventsDesc(events) {
+  return [...events].sort((a, b) => {
+    if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+    return String(b.id).localeCompare(String(a.id));
+  });
+}
+
+/** Raggruppa gli eventi per giorno (isoDate), dal giorno più recente al meno recente. */
+function groupEventsByDay(events) {
+  const sorted = sortEventsDesc(events);
+  const map = new Map();
+
+  for (const ev of sorted) {
+    const key = ev.isoDate || formatLocalIsoDate(ev.timestamp);
+    if (!map.has(key)) {
+      map.set(key, {
+        isoDate: key,
+        label: formatItalianDate(key),
+        events: [],
+      });
+    }
+    map.get(key).events.push({
+      ...ev,
+      timeLabel: formatLocalTime(ev.timestamp),
+      dayLabel: Number.isInteger(ev.dayIndex) ? DAY_NAMES[ev.dayIndex] : null,
+    });
+  }
+
+  return Array.from(map.values()).sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+}
+
+/**
+ * Legge lo storico da storage senza mai cancellare dati corrotti.
+ * Restituisce { ok, events, skippedCount, corrupted, errorCode? }.
+ */
+function loadHistory(storage) {
+  const res = storage.readJson(STORAGE_KEYS.HISTORY);
+  if (!res.ok) {
+    return {
+      ok: false,
+      events: [],
+      skippedCount: 0,
+      corrupted: true,
+      errorCode: res.errorCode,
+    };
+  }
+
+  if (res.missing || res.data === null) {
+    return {
+      ok: true,
+      events: [],
+      skippedCount: 0,
+      corrupted: false,
+    };
+  }
+
+  const raw = res.data;
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.events)) {
+    return {
+      ok: false,
+      events: [],
+      skippedCount: 0,
+      corrupted: true,
+      errorCode: 'INVALID_HISTORY_SCHEMA',
+    };
+  }
+
+  const valid = [];
+  const seenIds = new Set();
+  const seenDedupe = new Set();
+  let skippedCount = 0;
+
+  for (const item of raw.events) {
+    const clean = sanitizeHistoryEvent(item);
+    if (!clean) {
+      skippedCount += 1;
+      continue;
+    }
+    if (seenIds.has(clean.id)) {
+      skippedCount += 1;
+      continue;
+    }
+    if (clean.dedupeKey && seenDedupe.has(clean.dedupeKey)) {
+      skippedCount += 1;
+      continue;
+    }
+    seenIds.add(clean.id);
+    if (clean.dedupeKey) seenDedupe.add(clean.dedupeKey);
+    valid.push(clean);
+  }
+
+  return {
+    ok: true,
+    events: sortEventsDesc(valid),
+    skippedCount,
+    corrupted: false,
+  };
+}
+
+/**
+ * Crea un logger centralizzato dello storico con clock e storage iniettabili.
+ */
+function createHistoryLogger({ storage, clock = () => Date.now() }) {
+  function record(entry) {
+    if (!entry || !VALID_EVENT_TYPES.has(entry.type)) {
+      return { ok: false, errorCode: 'INVALID_EVENT_TYPE' };
+    }
+
+    const loaded = loadHistory(storage);
+    // Se la chiave in storage è corrotta, non sovrascrive distruttivamente il dato sorgente
+    if (!loaded.ok && loaded.corrupted) {
+      return { ok: false, errorCode: loaded.errorCode, corrupted: true };
+    }
+
+    const now = typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp)
+      ? entry.timestamp
+      : clock();
+
+    if (entry.dedupeKey) {
+      const exists = loaded.events.some((ev) => ev.dedupeKey === entry.dedupeKey);
+      if (exists) {
+        return { ok: true, duplicate: true };
+      }
+    }
+
+    eventSeq += 1;
+    const id = entry.id || `ev_${now}_${eventSeq}`;
+    if (loaded.events.some((ev) => ev.id === id)) {
+      return { ok: true, duplicate: true };
+    }
+
+    const event = sanitizeHistoryEvent({
+      id,
+      type: entry.type,
+      timestamp: now,
+      isoDate: formatLocalIsoDate(now),
+      weekKey: entry.weekKey ?? null,
+      dayIndex: Number.isInteger(entry.dayIndex) ? entry.dayIndex : null,
+      summary: entry.summary,
+      meta: entry.meta || {},
+      dedupeKey: entry.dedupeKey,
+    });
+
+    if (!event) {
+      return { ok: false, errorCode: 'INVALID_EVENT_DATA' };
+    }
+
+    const nextEvents = sortEventsDesc([event, ...loaded.events]).slice(0, MAX_HISTORY_EVENTS);
+    const saveRes = storage.writeJson(STORAGE_KEYS.HISTORY, {
+      version: HISTORY_VERSION,
+      events: nextEvents,
+    });
+
+    if (!saveRes.ok) {
+      return { ok: false, errorCode: saveRes.errorCode };
+    }
+
+    return { ok: true, duplicate: false, event };
+  }
+
+  function getGroupedByDay() {
+    const loaded = loadHistory(storage);
+    return {
+      ...loaded,
+      groups: groupEventsByDay(loaded.events),
+    };
+  }
+
+  return {
+    record,
+    load: () => loadHistory(storage),
+    getGroupedByDay,
+  };
+}
+
+/**
+ * Costruisce un riepilogo settimanale positivo/descrittivo a partire da una settimana v2 salvata,
+ * senza inventare eventi puntuali non registrati.
+ */
+function buildWeeklySummary(weekState, settings = DEFAULT_SETTINGS) {
+  const stars = computeWeeklyStars(weekState);
+  let completedMissionDays = 0;
+  let totalSwitchEarnedMinutes = 0;
+  let totalSwitchUsedSeconds = 0;
+  let totalSwitchRemainingSeconds = 0;
+  let totalJollyUsed = 0;
+
+  for (let i = 0; i < 7; i++) {
+    const day = weekState.days[i];
+    if (i < 6 && isMissionComplete(i, day)) {
+      completedMissionDays += 1;
+    }
+    const bal = getDailySwitchBalance(i, weekState, settings);
+    totalSwitchEarnedMinutes += bal.earnedMinutes;
+    totalSwitchUsedSeconds += bal.usedSeconds;
+    totalSwitchRemainingSeconds += bal.remainingSeconds;
+    totalJollyUsed += Math.max(0, Math.floor(day?.j || 0));
+  }
+
+  return {
+    weekKey: weekState.weekKey,
+    completedMissionDays,
+    stars: stars.stars,
+    maxStars: stars.maxStars,
+    extraMinutes: stars.extraMinutes,
+    totalSwitchEarnedMinutes,
+    totalSwitchUsedMinutes: Math.round(totalSwitchUsedSeconds / 60),
+    totalSwitchUsedSeconds,
+    totalSwitchRemainingSeconds,
+    totalJollyUsed,
+  };
+}
+
+/**
+ * Elenca i riepiloghi di tutte le settimane v2 salvate in storage (più recente prima).
+ */
+function listWeeklySummaries(storage, settings = DEFAULT_SETTINGS) {
+  const keysRes = storage.listKeys();
+  if (!keysRes.ok) return [];
+
+  const prefix = STORAGE_KEYS.WEEK_PREFIX;
+  const weekKeys = keysRes.data
+    .filter((k) => k.startsWith(prefix))
+    .map((k) => k.slice(prefix.length))
+    .filter((wk) => /^\d{4}-\d{2}-\d{2}$/.test(wk))
+    .sort((a, b) => b.localeCompare(a));
+
+  const summaries = [];
+  for (const wk of weekKeys) {
+    const res = storage.readJson(storage.weekStorageKey(wk));
+    if (!res.ok || res.missing || !res.data || !Array.isArray(res.data.days) || res.data.days.length !== 7) {
+      continue;
+    }
+    summaries.push(buildWeeklySummary(res.data, settings));
+  }
+  return summaries;
+}
+
+__exp.formatLocalIsoDate = formatLocalIsoDate;
+__exp.formatLocalTime = formatLocalTime;
+__exp.formatItalianDate = formatItalianDate;
+__exp.sanitizeHistoryEvent = sanitizeHistoryEvent;
+__exp.sortEventsDesc = sortEventsDesc;
+__exp.groupEventsByDay = groupEventsByDay;
+__exp.loadHistory = loadHistory;
+__exp.createHistoryLogger = createHistoryLogger;
+__exp.buildWeeklySummary = buildWeeklySummary;
+__exp.listWeeklySummaries = listWeeklySummaries;
+__exp.HISTORY_VERSION = HISTORY_VERSION;
+__exp.MAX_HISTORY_EVENTS = MAX_HISTORY_EVENTS;
+__exp.HISTORY_EVENT_TYPES = HISTORY_EVENT_TYPES;
+},
 "src/data/storage.js": function(__exp, __req) {
 const { STORAGE_KEYS } = __req("src/core/config.js");
 /**
@@ -2924,6 +3508,7 @@ const { hasPinConfigured, prepareNewPin, preparePinChange, verifyPin } = __req("
 const { validateSettings } = __req("src/core/validation.js");
 const { getJollyStatus } = __req("src/core/jolly.js");
 const { formatDurationCompact, getDailySwitchBalance } = __req("src/core/minutes.js");
+const { renderHistoryViewHtml } = __req("src/ui/historyView.js");
 function escapeHtml(str) {
   return String(str)
     .replaceAll('&', '&amp;')
@@ -3082,7 +3667,8 @@ function createAdultView(modalEl, callbacks) {
       ${warningsHtml}
 
       <div class="adult-section">
-        <h3>Gestione settimana e sicurezza</h3>
+        <h3>Storico e gestione</h3>
+        <button type="button" class="go" data-adult-action="open-history">📜 Storico attività</button>
         <button type="button" class="go g" data-adult-action="reset-week">${resetConfirm ? 'Tocca ancora per confermare azzeramento settimana' : 'Azzera la settimana corrente'}</button>
         <button type="button" class="go g" data-adult-action="change-pin">Cambia PIN</button>
       </div>
@@ -3114,6 +3700,11 @@ function createAdultView(modalEl, callbacks) {
     });
   }
 
+  function openHistory() {
+    const data = callbacks.getHistoryData();
+    showBox(renderHistoryViewHtml(data));
+  }
+
   modalEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-adult-action]');
     if (!btn) return;
@@ -3125,6 +3716,8 @@ function createAdultView(modalEl, callbacks) {
       callbacks.onClose();
     } else if (action === 'back-panel') {
       openPanel();
+    } else if (action === 'open-history') {
+      openHistory();
     } else if (action === 'change-pin') {
       openPinSetup(settings, true);
     } else if (action === 'restore-jolly') {
@@ -3159,6 +3752,106 @@ function createAdultView(modalEl, callbacks) {
 }
 
 __exp.createAdultView = createAdultView;
+},
+"src/ui/historyView.js": function(__exp, __req) {
+const { formatItalianDate } = __req("src/core/history.js");
+const { formatDurationCompact } = __req("src/core/minutes.js");
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+/**
+ * Vista Storico (accessibile ESCLUSIVAMENTE dall'Area Adulti protetta da PIN).
+ * Presenta riepiloghi settimanali sereni e la cronologia eventi raggruppata per giorno,
+ * con gli eventi più recenti in evidenza.
+ */
+function renderHistoryViewHtml({ historyState, weeklySummaries = [] }) {
+  let alertHtml = '';
+  if (historyState.corrupted) {
+    alertHtml =
+      '<div class="banner" role="alert">Impossibile leggere i dati dello storico (file locale corrotto conservato intatto).</div>';
+  } else if (historyState.skippedCount > 0) {
+    alertHtml =
+      `<div class="banner" role="status">Alcune voci incomplete nello storico (${historyState.skippedCount}) sono state ignorate senza modificare i dati.</div>`;
+  }
+
+  // Riepiloghi settimanali (dalle settimane v2 salvate, senza inventare eventi)
+  let weeksHtml = '';
+  if (weeklySummaries.length > 0) {
+    const items = weeklySummaries
+      .map((w) => {
+        const weekLabel = formatItalianDate(w.weekKey);
+        return `
+          <div class="hist-week">
+            <b>Settimana dal ${escapeHtml(weekLabel)}</b>
+            <div class="sm">
+              Missioni completate: ${w.completedMissionDays}/6 ·
+              Stelle: ${w.stars}/${w.maxStars} (+${w.extraMinutes} min) ·
+              Switch usata: ${escapeHtml(formatDurationCompact(w.totalSwitchUsedSeconds))} ·
+              Jolly usati: ${w.totalJollyUsed}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    weeksHtml = `
+      <div class="adult-section">
+        <h3>Riepilogo settimane</h3>
+        ${items}
+      </div>
+    `;
+  }
+
+  // Cronologia eventi raggruppati per giorno (più recenti prima)
+  let eventsHtml = '';
+  if (!historyState.groups || historyState.groups.length === 0) {
+    eventsHtml = '<p class="sm hist-empty">Nessun evento registrato nello storico.</p>';
+  } else {
+    eventsHtml = historyState.groups
+      .map((group) => {
+        const rows = group.events
+          .map((ev) => {
+            const dayTag = ev.dayLabel ? `<span class="hist-tag">${escapeHtml(ev.dayLabel)}</span>` : '';
+            return `
+              <li class="hist-item">
+                <span class="hist-time">${escapeHtml(ev.timeLabel)}</span>
+                <span class="hist-text">${escapeHtml(ev.summary)}</span>
+                ${dayTag}
+              </li>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="hist-day">
+            <h4>${escapeHtml(group.label)}</h4>
+            <ul class="hist-list">${rows}</ul>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  return `
+    <h2>Storico attività</h2>
+    <p class="sm">Consultabile solo dagli adulti. I dati restano sul dispositivo.</p>
+    ${alertHtml}
+    ${weeksHtml}
+    <div class="adult-section">
+      <h3>Cronologia eventi</h3>
+      ${eventsHtml}
+    </div>
+    <button type="button" class="go g" data-adult-action="back-panel">← Area adulti</button>
+    <button type="button" class="go" data-adult-action="close">Chiudi</button>
+  `;
+}
+
+__exp.renderHistoryViewHtml = renderHistoryViewHtml;
 }
   };
   const __cache = {};
