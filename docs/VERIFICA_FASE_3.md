@@ -142,4 +142,24 @@ Propongo **2 piccoli commit mirati** prima di passare alla Fase 4 (da eseguire s
 
 ---
 
-Rimango fermo in attesa della tua decisione: se approvi, applico questi 2 commit correttivi e rieseguo la suite completa prima di passare alla Fase 4.
+## 7. Esito delle correzioni applicate post-verifica
+
+Tutte le correzioni autorizzate (**VER-01 ÷ VER-05**) sono state applicate in commit separati sul branch `consolidamento/audit-e-architettura`:
+
+| ID | Stato | Commit | Verifica effettuata |
+|---|---|---|---|
+| **VER-01** | **Risolto** | `915a026` | Aggiunti `lastSeenAt` (aggiornato e persistito periodicamente) e clamp assoluti (`remainingMs <= totalSeconds * 1000`, `graceMs <= graceSeconds * 1000`) in [`src/core/timer.js`](../src/core/timer.js). Verificati con test automatici: salto indietro orologio, salto avanti (+2h), riapertura dopo salto indietro, finestra Jolly durante salto indietro. |
+| **VER-02** | **Risolto** | `c1f2f28` | In [`src/data/migration.js`](../src/data/migration.js), i giorni migrati da v1 con `dn.ric === true` inizializzano `switchUsedSeconds` alla quota spettante di quel giorno (feriale, sabato e domenica), impedendo doppi utilizzi senza alterare gli altri campi né toccare le chiavi legacy. |
+| **VER-03** | **Risolto** | `915a026` | In [`src/main.js`](../src/main.js), al `restore()` di un timer attivo nella settimana corrente, `currentDayIndex` viene riallineato al giorno della sessione ripristinata prima del render. |
+| **VER-04** | **Risolto** | `915a026`, `c1f2f28` | Aggiunta favicon SVG inline data-URI in [`index.html`](../index.html) (zero dipendenze, nessun 404). In [`src/core/timer.js`](../src/core/timer.js), gli stop Switch con `elapsedMs > 0` usano `Math.ceil(elapsedMs / 1000)` (es. 250 ms → `1 s`, mai `0 s`). Rigenerato [`dist/missione_yago_standalone.html`](../dist/missione_yago_standalone.html) (15 moduli, 97.474 byte). |
+| **VER-05** | **Documentato** | `c1f2f28` | Documentate esplicitamente le limitazioni sintattiche in [`scripts/build-single-file.mjs`](../scripts/build-single-file.mjs) senza ampliare il generatore: ammessi `import { ... } from '...'`, `export function`, `export const`; esclusi `export default`, `export let/var`, `export { ... }`, `import * as`, `import()` dinamico. |
+
+### Limiti intrinseci dell'orologio civile del dispositivo (documentati)
+Qualsiasi soluzione basata su `Date.now()` (orologio civile) senza server remoto né clock monotono persistente a livello OS presenta un limite fisico noto: se l'applicazione è **completamente chiusa** e l'orologio viene spostato indietro durante la chiusura, il tempo reale trascorso mentre l'app era chiusa non può essere misurato dal solo orologio civile. La protezione `lastSeenAt` garantisce comunque che il tempo residuo **non aumenti mai** oltre l'ultimo valore osservato e che nessun salto possa generare minuti extra oltre la durata originale della sessione.
+
+### Esito finale test automatici e integrità baseline
+- **Test eseguiti (`npm test`):** **33/33 superati, 0 falliti** (+6 nuovi test di regressione rispetto ai 27 iniziali).
+- **Build single-file (`npm run build:single`):** rigenerata e validata sintatticamente (`dist/missione_yago_standalone.html`).
+- **Baseline [`missione_yago.html`](../missione_yago.html):** verificata identica byte-per-byte all'originale.
+- **Stato:** pronto per eventuale autorizzazione alla Fase 4 (Storico).
+
