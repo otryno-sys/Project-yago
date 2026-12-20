@@ -23,6 +23,17 @@ import { JOLLY_GRACE_SECONDS, STORAGE_KEYS } from './config.js';
  * - Per Jolly (D3): finestra di grazia di 10 s con annullamento; consumo effettivo solo dopo la finestra.
  */
 
+let timerSeq = 0;
+
+function shortRandHex() {
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    const buf = new Uint8Array(2);
+    globalThis.crypto.getRandomValues(buf);
+    return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+}
+
 export function createTimerController({
   storage,
   clock = () => Date.now(),
@@ -243,8 +254,9 @@ export function createTimerController({
         ? Math.min(options.graceSeconds ?? JOLLY_GRACE_SECONDS, totalSeconds)
         : 0;
 
+    timerSeq += 1;
     state = {
-      id: `t_${now}`,
+      id: `t_${now}_${String(timerSeq).padStart(3, '0')}_${shortRandHex()}`,
       type,
       weekKey: options.weekKey,
       dayIndex: options.dayIndex,
@@ -364,6 +376,10 @@ export function createTimerController({
       evaluate(now);
     }
 
+    const jollyCancelledDuringGrace = Boolean(
+      state && state.type === 'jolly' && !state.jollyCommitted && state.status !== 'finished'
+    );
+
     let committedSwitchSeconds = 0;
     if (state && state.type === 'switch' && state.status !== 'finished') {
       const totalMs = state.totalSeconds * 1000;
@@ -381,7 +397,7 @@ export function createTimerController({
     persist();
     platform?.releaseWakeLock?.();
     notify(now);
-    return { ok: true, committedSwitchSeconds };
+    return { ok: true, committedSwitchSeconds, jollyCancelledDuringGrace };
   }
 
   /**

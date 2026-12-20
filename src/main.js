@@ -450,7 +450,18 @@ export function bootApp() {
       timerView.setConfirmingStop(false);
       timerView.render(timerController.getSnapshot());
     } else if (action === 'confirm-stop') {
-      timerController.stop();
+      const snapBefore = timerController.getSnapshot();
+      const stopRes = timerController.stop();
+      if (stopRes.ok && stopRes.jollyCancelledDuringGrace) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.JOLLY_CANCELLED,
+          weekKey: snapBefore?.weekKey || weekState.weekKey,
+          dayIndex: Number.isInteger(snapBefore?.dayIndex) ? snapBefore.dayIndex : currentDayIndex,
+          summary: 'Jolly annullato entro la finestra di grazia (0 gettoni consumati)',
+          meta: { via: 'stop' },
+          dedupeKey: snapBefore?.id ? `jolly-cancel:${snapBefore.id}` : undefined,
+        });
+      }
       renderAll();
     } else if (action === 'complete-done') {
       timerController.completeAndClose(true);

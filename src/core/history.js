@@ -128,10 +128,29 @@ export function sanitizeHistoryEvent(raw) {
   return event;
 }
 
-/** Ordina gli eventi in ordine cronologico inverso (più recenti prima). */
+function extractIdSequence(id) {
+  const m = /^ev_\d+_(\d+)/.exec(String(id || ''));
+  return m ? Number(m[1]) : null;
+}
+
+function shortRandHex() {
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    const buf = new Uint8Array(2);
+    globalThis.crypto.getRandomValues(buf);
+    return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+}
+
+/** Ordina gli eventi in ordine cronologico inverso (più recenti prima), con tie-break numerico. */
 export function sortEventsDesc(events) {
   return [...events].sort((a, b) => {
     if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+    const seqA = extractIdSequence(a.id);
+    const seqB = extractIdSequence(b.id);
+    if (seqA !== null && seqB !== null && seqB !== seqA) {
+      return seqB - seqA;
+    }
     return String(b.id).localeCompare(String(a.id));
   });
 }
@@ -255,7 +274,9 @@ export function createHistoryLogger({ storage, clock = () => Date.now() }) {
     }
 
     eventSeq += 1;
-    const id = entry.id || `ev_${now}_${eventSeq}`;
+    const id =
+      entry.id ||
+      `ev_${now}_${String(eventSeq).padStart(4, '0')}_${shortRandHex()}`;
     if (loaded.events.some((ev) => ev.id === id)) {
       return { ok: true, duplicate: true };
     }

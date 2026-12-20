@@ -425,3 +425,65 @@ test('Saldo / cambio giornata durante sessione: i minuti sono attribuiti al gior
   assert.equal(h.week.days[1].switchUsedSeconds, 0);
 });
 
+test('AUD4-01: Stop confermato su Jolly entro 10s segnala jollyCancelledDuringGrace e non consuma gettoni', () => {
+  const h = createHarness(new Date(2026, 3, 8, 17, 0, 0).getTime());
+  const ctrl = h.makeController();
+
+  // 1. Stop entro i 10s -> jollyCancelledDuringGrace = true, 0 gettoni consumati
+  ctrl.start({
+    type: 'jolly',
+    weekKey: '2026-04-06',
+    dayIndex: 0,
+    label: 'Pausa Jolly',
+    totalSeconds: 300,
+  });
+  h.advanceSec(4);
+  const stopEarly = ctrl.stop();
+  assert.equal(stopEarly.ok, true);
+  assert.equal(stopEarly.jollyCancelledDuringGrace, true);
+  assert.equal(h.week.days[0].j, 0);
+
+  // 2. Stop dopo i 10s -> jollyCancelledDuringGrace = false, 1 gettone consumato
+  ctrl.start({
+    type: 'jolly',
+    weekKey: '2026-04-06',
+    dayIndex: 0,
+    label: 'Pausa Jolly',
+    totalSeconds: 300,
+  });
+  h.advanceSec(12);
+  const stopLate = ctrl.stop();
+  assert.equal(stopLate.ok, true);
+  assert.equal(stopLate.jollyCancelledDuringGrace, false);
+  assert.equal(h.week.days[0].j, 1);
+});
+
+test('AUD4-03: ID sessioni timer univoci anche con timestamp identici (es. rollback orologio)', () => {
+  const fixedMs = new Date(2026, 3, 8, 17, 0, 0).getTime();
+  const h = createHarness(fixedMs);
+  const ctrl = h.makeController();
+
+  const s1 = ctrl.start({
+    type: 'jolly',
+    weekKey: '2026-04-06',
+    dayIndex: 0,
+    label: 'Pausa Jolly',
+    totalSeconds: 300,
+  });
+  const id1 = s1.snapshot.id;
+  ctrl.cancelJollyGrace();
+
+  // Secondo avvio allo stesso identico millisecondo -> ID diverso!
+  const s2 = ctrl.start({
+    type: 'jolly',
+    weekKey: '2026-04-06',
+    dayIndex: 0,
+    label: 'Pausa Jolly',
+    totalSeconds: 300,
+  });
+  const id2 = s2.snapshot.id;
+  assert.notEqual(id1, id2);
+  ctrl.cancelJollyGrace();
+});
+
+

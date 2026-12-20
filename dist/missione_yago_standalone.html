@@ -899,7 +899,18 @@ function bootApp() {
       timerView.setConfirmingStop(false);
       timerView.render(timerController.getSnapshot());
     } else if (action === 'confirm-stop') {
-      timerController.stop();
+      const snapBefore = timerController.getSnapshot();
+      const stopRes = timerController.stop();
+      if (stopRes.ok && stopRes.jollyCancelledDuringGrace) {
+        historyLogger.record({
+          type: HISTORY_EVENT_TYPES.JOLLY_CANCELLED,
+          weekKey: snapBefore?.weekKey || weekState.weekKey,
+          dayIndex: Number.isInteger(snapBefore?.dayIndex) ? snapBefore.dayIndex : currentDayIndex,
+          summary: 'Jolly annullato entro la finestra di grazia (0 gettoni consumati)',
+          meta: { via: 'stop' },
+          dedupeKey: snapBefore?.id ? `jolly-cancel:${snapBefore.id}` : undefined,
+        });
+      }
       renderAll();
     } else if (action === 'complete-done') {
       timerController.completeAndClose(true);
@@ -1646,6 +1657,17 @@ const { JOLLY_GRACE_SECONDS, STORAGE_KEYS } = __req("src/core/config.js");
  * - Per Jolly (D3): finestra di grazia di 10 s con annullamento; consumo effettivo solo dopo la finestra.
  */
 
+let timerSeq = 0;
+
+function shortRandHex() {
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    const buf = new Uint8Array(2);
+    globalThis.crypto.getRandomValues(buf);
+    return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+}
+
 function createTimerController({
   storage,
   clock = () => Date.now(),
@@ -1866,8 +1888,9 @@ function createTimerController({
         ? Math.min(options.graceSeconds ?? JOLLY_GRACE_SECONDS, totalSeconds)
         : 0;
 
+    timerSeq += 1;
     state = {
-      id: `t_${now}`,
+      id: `t_${now}_${String(timerSeq).padStart(3, '0')}_${shortRandHex()}`,
       type,
       weekKey: options.weekKey,
       dayIndex: options.dayIndex,
@@ -1987,6 +2010,10 @@ function createTimerController({
       evaluate(now);
     }
 
+    const jollyCancelledDuringGrace = Boolean(
+      state && state.type === 'jolly' && !state.jollyCommitted && state.status !== 'finished'
+    );
+
     let committedSwitchSeconds = 0;
     if (state && state.type === 'switch' && state.status !== 'finished') {
       const totalMs = state.totalSeconds * 1000;
@@ -2004,7 +2031,7 @@ function createTimerController({
     persist();
     platform?.releaseWakeLock?.();
     notify(now);
-    return { ok: true, committedSwitchSeconds };
+    return { ok: true, committedSwitchSeconds, jollyCancelledDuringGrace };
   }
 
   /**
@@ -2216,10 +2243,29 @@ function sanitizeHistoryEvent(raw) {
   return event;
 }
 
-/** Ordina gli eventi in ordine cronologico inverso (più recenti prima). */
+function extractIdSequence(id) {
+  const m = /^ev_\d+_(\d+)/.exec(String(id || ''));
+  return m ? Number(m[1]) : null;
+}
+
+function shortRandHex() {
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    const buf = new Uint8Array(2);
+    globalThis.crypto.getRandomValues(buf);
+    return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0');
+}
+
+/** Ordina gli eventi in ordine cronologico inverso (più recenti prima), con tie-break numerico. */
 function sortEventsDesc(events) {
   return [...events].sort((a, b) => {
     if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+    const seqA = extractIdSequence(a.id);
+    const seqB = extractIdSequence(b.id);
+    if (seqA !== null && seqB !== null && seqB !== seqA) {
+      return seqB - seqA;
+    }
     return String(b.id).localeCompare(String(a.id));
   });
 }
@@ -2343,7 +2389,9 @@ function createHistoryLogger({ storage, clock = () => Date.now() }) {
     }
 
     eventSeq += 1;
-    const id = entry.id || `ev_${now}_${eventSeq}`;
+    const id =
+      entry.id ||
+      `ev_${now}_${String(eventSeq).padStart(4, '0')}_${shortRandHex()}`;
     if (loaded.events.some((ev) => ev.id === id)) {
       return { ok: true, duplicate: true };
     }

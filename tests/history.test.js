@@ -9,6 +9,7 @@ import { saveWeek, markActivityDone, toggleStar } from '../src/core/missions.js'
 import { recordSwitchUsage } from '../src/core/minutes.js';
 import {
   HISTORY_EVENT_TYPES,
+  MAX_HISTORY_EVENTS,
   createHistoryLogger,
   formatItalianDate,
   formatLocalIsoDate,
@@ -254,3 +255,93 @@ test('HIS-07: storico accessibile esclusivamente dall’Area Adulti (assente dal
   });
   assert.match(corruptHtml, /Impossibile leggere i dati dello storico/);
 });
+
+test('AUD4-02: tie-break numerico nello stesso millisecondo e ID univoci anche a timestamp identico', () => {
+  const storage = createStorage(createMemoryStorage());
+  const fixedTs = 1_700_000_123_456;
+  const logger = createHistoryLogger({ storage, clock: () => fixedTs });
+
+  for (let i = 1; i <= 12; i++) {
+    const r = logger.record({
+      type: HISTORY_EVENT_TYPES.ACTIVITY_COMPLETED,
+      summary: `SameMs #${i}`,
+    });
+    assert.equal(r.ok, true);
+    assert.equal(r.duplicate, false);
+  }
+
+  const loaded = loadHistory(storage);
+  assert.equal(loaded.events.length, 12);
+  // L'ordine numerico mette #12 prima di #9 (non ordine lessicografico "9" > "12")
+  assert.equal(loaded.events[0].summary, 'SameMs #12');
+  assert.equal(loaded.events[11].summary, 'SameMs #1');
+
+  // Anche con una nuova istanza logger allo stesso timestamp (es. dopo reload), l'ID non collide
+  const loggerAfterReload = createHistoryLogger({ storage, clock: () => fixedTs });
+  const rExtra = loggerAfterReload.record({
+    type: HISTORY_EVENT_TYPES.STAR_EARNED,
+    summary: 'Evento legittimo dopo reload',
+  });
+  assert.equal(rExtra.ok, true);
+  assert.equal(rExtra.duplicate, false);
+  assert.equal(loadHistory(storage).events.length, 13);
+});
+
+test('CAP-1000: il limite di 1000 eventi elimina esclusivamente quelli più vecchi', () => {
+  const storage = createStorage(createMemoryStorage());
+  let now = 1_700_000_000_000;
+  const logger = createHistoryLogger({ storage, clock: () => now });
+
+  for (let i = 1; i <= MAX_HISTORY_EVENTS + 5; i++) {
+    now += 1000;
+    logger.record({
+      type: HISTORY_EVENT_TYPES.ACTIVITY_COMPLETED,
+      weekKey: '2026-04-06',
+      dayIndex: 0,
+      summary: `Evento #${i}`,
+    });
+  }
+
+  const loaded = loadHistory(storage);
+  assert.equal(loaded.events.length, MAX_HISTORY_EVENTS);
+  assert.equal(loaded.events[0].summary, 'Evento #1005');
+  assert.equal(loaded.events[loaded.events.length - 1].summary, 'Evento #6');
+});
+
+test('Sicurezza storico: nessun PIN serializzato e escaping XSS in renderHistoryViewHtml', () => {
+  const storage = createStorage(createMemoryStorage());
+  const logger = createHistoryLogger({ storage, clock: () => 1_700_000_000_000 });
+  logger.record({
+    type: HISTORY_EVENT_TYPES.ADULT_SETTINGS_UPDATED,
+    summary: 'Impostazioni aggiornate',
+    meta: { sw: 60, red: 30, all: 60, jp: 5, jn: 2 },
+  });
+  const raw = storage.getRaw(STORAGE_KEYS.HISTORY).data;
+  assert.equal(/pin|pinHash|pinSalt/i.test(raw), false);
+
+  const html = renderHistoryViewHtml({
+    historyState: {
+      ok: true,
+      corrupted: false,
+      skippedCount: 0,
+      events: [],
+      groups: [
+        {
+          isoDate: '2026-04-06',
+          label: 'Lunedì 6 aprile 2026',
+          events: [
+            {
+              timeLabel: '18:00',
+              summary: '<img src=x onerror=alert(1)>',
+              dayLabel: '<b>Lun</b>',
+            },
+          ],
+        },
+      ],
+    },
+    weeklySummaries: [],
+  });
+  assert.equal(html.includes('<img'), false);
+  assert.equal(html.includes('&lt;img'), true);
+});
+
