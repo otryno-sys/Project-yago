@@ -9,6 +9,7 @@ export const STORAGE_KEYS = Object.freeze({
   META: 'yago_meta',
   SETTINGS: 'yago_settings',
   ACTIVE_TIMER: 'yago_active_timer',
+  HISTORY: 'yago_history',
   WEEK_PREFIX: 'yago_week_',
   LEGACY_SETTINGS: 'ys',
   LEGACY_WEEK_PREFIX: 'yw',
