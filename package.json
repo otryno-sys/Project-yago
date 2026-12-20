@@ -1,0 +1,11 @@
+{
+  "name": "missione-yago",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Missione Yago - Applicazione familiare offline per missioni, ricompense e timer",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:single": "node scripts/build-single-file.mjs"
+  }
+}
