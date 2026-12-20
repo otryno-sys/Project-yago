@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#4D96FF">
+  <title>La mia missione</title>
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <header>
+    <h1 id="h1"></h1>
+    <button type="button" class="lk" id="adult-btn">🔒 Adulti</button>
+  </header>
+  <nav id="tabs" aria-label="Giorni della settimana"></nav>
+  <main id="main"></main>
+
+  <div class="ov" id="ov" hidden>
+    <div class="box" role="dialog" aria-modal="true" aria-labelledby="ot">
+      <h2 id="ot"></h2>
+      <div id="tm"></div>
+      <div class="bar"><i id="bi"></i></div>
+      <div id="og" class="grace-box" hidden></div>
+      <p id="om"></p>
+      <div id="ob"></div>
+    </div>
+  </div>
+
+  <div class="ov" id="md" hidden></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
